@@ -1,0 +1,287 @@
+/* Tema "masmorra em pixel art": pedra escura, ouro e roxo, fonte pixel. Vem depois do estilo.css e sobrescreve as cores e o formato. */
+@font-face {
+    font-family: 'PixelifySans';
+    src: url('../arte/PixelifySans.ttf') format('truetype');
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+:root {
+    --bg-cor: #120d1c;
+    --chao-cor: #120d1c;
+    --ui-bg: #1d1629;
+    --ui-borda: #c8963e;
+    --botao-bg: #4a3566;
+    --botao-hover: #e0b25a;
+    --botao-texto: #f5e6c8;
+    --texto-cor: #f5e6c8;
+    --ouro-cor: #ffd93d;
+    --xp-cor: #7fd4ff;
+    --heroi-cor: #ffd93d;
+    --pixel-escuro: #1a0f2a;
+}
+
+body, button, input, select, textarea, label {
+    font-family: 'PixelifySans', 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: none;
+}
+
+/* ===== Ícones (pintados em icones.js) ===== */
+.ico {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    background: center / contain no-repeat;
+    image-rendering: pixelated;
+}
+.ico-coracao { background-image: var(--ico-coracao); }
+.ico-moeda { background-image: var(--ico-moeda); }
+.ico-relogio { background-image: var(--ico-relogio); }
+
+/* ===== Botões redondos do canto: pausa, som, tela cheia, zoom ===== */
+#btn-mudo, #btn-tela-cheia, #btn-pausa, #btn-zoom-mais, #btn-zoom-menos {
+    width: 40px;
+    height: 40px;
+    right: 10px;
+    border-radius: 0;
+    border: 3px solid var(--pixel-escuro);
+    background-color: #3a2a4a;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 24px 24px;
+    image-rendering: pixelated;
+    box-shadow: inset 0 -3px 0 #251a33, inset 0 3px 0 #6b4f8f, 0 0 0 2px #c8963e;
+    font-size: 0;       /* esconde o emoji que o script ainda coloca no texto do botão */
+    color: transparent;
+    opacity: 1;
+    padding: 0;
+    transition: none;
+}
+#btn-mudo:hover, #btn-mudo:active, #btn-pausa:active, #btn-zoom-mais:active, #btn-zoom-menos:active, #btn-tela-cheia:active {
+    background-color: #5a4378;
+    transform: translateY(2px);
+}
+#btn-mudo { background-image: var(--ico-som); top: 10px; }
+#btn-mudo.mudo { background-image: var(--ico-mudo); opacity: 1; }
+#btn-mudo.mudo::after { content: none; }
+#btn-tela-cheia { background-image: var(--ico-telacheia); top: 62px; opacity: 1; }
+#btn-pausa { background-image: var(--ico-pausa); top: 10px; right: 10px; font-size: 0; }
+#btn-zoom-mais { background-image: var(--ico-lupa-mais); top: 114px; font-size: 0; }
+#btn-zoom-menos { background-image: var(--ico-lupa-menos); top: 166px; font-size: 0; }
+/* durante a partida: pausa no topo e os demais em coluna, bem separados do HUD */
+body.jogando #btn-pausa { top: 10px; right: 10px; }
+body.jogando #btn-mudo { top: 62px; }
+body.jogando #btn-tela-cheia { top: 114px; }
+body.jogando #btn-zoom-mais { top: 176px; }
+body.jogando #btn-zoom-menos { top: 228px; }
+
+/* ===== HUD ===== */
+#hud {
+    top: 10px;
+    left: 10px;
+    right: auto;
+    width: min(230px, calc(100vw - 80px));
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+#hud > div {
+    background: none;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    min-width: 0;
+    backdrop-filter: none;
+    text-align: left;
+    font-weight: 700;
+}
+.barra { display: flex; align-items: center; gap: 6px; }
+.barra .ico { width: 22px; height: 22px; }
+.nv {
+    min-width: 34px;
+    padding: 2px 4px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--pixel-escuro);
+    background: #7fd4ff;
+    border: 2px solid var(--pixel-escuro);
+    box-shadow: 0 0 0 2px #c8963e;
+}
+.barra-cx {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    background: #0e0817;
+    border: 3px solid var(--pixel-escuro);
+    box-shadow: 0 0 0 2px #c8963e;
+    overflow: hidden;
+}
+.barra-fill { height: 100%; width: 100%; transition: width 0.12s linear; }
+.barra-vida .barra-fill { background: linear-gradient(#ff6b7a 0 40%, #e04050 40% 100%); }
+.barra-vida .barra-fill.baixa { animation: vidaBaixaPisca 0.6s steps(2) infinite; }
+.barra-xp .barra-fill { width: 0; background: linear-gradient(#aee6ff 0 40%, #4a9ee0 40% 100%); }
+.barra-txt {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #fff;
+    text-shadow: 1px 1px 0 #1a0f2a, -1px 1px 0 #1a0f2a, 1px -1px 0 #1a0f2a, -1px -1px 0 #1a0f2a;
+}
+@keyframes vidaBaixaPisca { 50% { filter: brightness(1.5); } }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 76px;
+    padding: 2px 8px 2px 4px;
+    font-size: 15px;
+    color: #fff;
+    background: #1d1629;
+    border: 3px solid var(--pixel-escuro);
+    box-shadow: 0 0 0 2px #c8963e;
+    text-shadow: 1px 1px 0 #1a0f2a;
+}
+.chip .ico { width: 20px; height: 20px; }
+#passivos-hud { margin-top: 2px; }
+#revive-hud { border-radius: 0; border: 3px solid var(--pixel-escuro); box-shadow: 0 0 0 2px #ff9fbc; padding: 2px 8px 2px 4px; align-self: flex-start; animation: none; }
+#revive-icon { width: 20px; height: 20px; font-size: 0; background: var(--ico-coracao-extra) center / contain no-repeat; image-rendering: pixelated; }
+#revive-usos { border-radius: 0; background: #ff9fbc; color: var(--pixel-escuro); }
+
+/* barra do chefe: abaixo do HUD e sem invadir os botões */
+#boss-health-bar { top: 116px; left: 10px; right: 62px; width: auto; min-width: 0; max-width: none; transform: none; }
+#boss-health-bg { border-radius: 0; border: 3px solid var(--pixel-escuro); box-shadow: 0 0 0 2px #c8963e; }
+#boss-health-fill { border-radius: 0; }
+#boss-health-name { color: #f5e6c8; text-shadow: 2px 2px 0 var(--pixel-escuro); font-size: 15px; letter-spacing: 1px; }
+#evento-aviso { top: 150px; border-radius: 0; border: 3px solid var(--pixel-escuro); box-shadow: 0 0 0 3px #c8963e; background: #3a0f1a; font-size: 16px; white-space: normal; max-width: calc(100vw - 40px); }
+#dica-inicial { border-radius: 0; border: 3px solid var(--pixel-escuro); box-shadow: 0 0 0 2px #c8963e; background: #1d1629; }
+
+/* ===== Menus e telas ===== */
+#menus .menu {
+    background: #1d1629;
+    border: 4px solid var(--pixel-escuro);
+    border-radius: 0;
+    box-shadow: 0 0 0 3px #c8963e, 0 0 0 6px var(--pixel-escuro), 0 10px 0 6px rgba(0, 0, 0, 0.45);
+    color: var(--texto-cor);
+}
+#menus .menu h1 {
+    color: #ffd93d;
+    font-size: 34px;
+    letter-spacing: 2px;
+    text-shadow: 3px 3px 0 var(--pixel-escuro), 0 0 14px rgba(255, 150, 40, 0.5);
+}
+#menus .menu h2 {
+    color: #ffd93d;
+    letter-spacing: 1px;
+    text-shadow: 2px 2px 0 var(--pixel-escuro);
+}
+#menus .menu p, #menus .menu label, #menus .menu span { text-shadow: 1px 1px 0 rgba(26, 15, 42, 0.8); }
+#menus .menu button {
+    background: #4a3566;
+    color: #f5e6c8;
+    border: 3px solid var(--pixel-escuro);
+    border-radius: 0;
+    box-shadow: inset 0 -4px 0 #2f2145, inset 0 3px 0 #6b4f8f;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 1px 0 var(--pixel-escuro);
+}
+#menus .menu button:hover, #menus .menu button:focus {
+    filter: none;
+    background: #5f4482;
+    outline: 2px solid #c8963e;
+}
+#menus .menu button:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 #2f2145, inset 0 3px 0 #6b4f8f; }
+#menus .menu button.btn-perigo, #btn-apagar-save { background: #6a1f2a; box-shadow: inset 0 -4px 0 #45121a, inset 0 3px 0 #96404c; }
+#btn-iniciar { background: #2f6b3a !important; box-shadow: inset 0 -4px 0 #1d4425, inset 0 3px 0 #4a9a58 !important; font-size: 19px !important; }
+#btn-continuar-partida { background: #7a5a10 !important; border-color: var(--pixel-escuro) !important; box-shadow: inset 0 -4px 0 #4d3908, inset 0 3px 0 #b8902a !important; }
+#menus .menu .linha-modo button { border-color: var(--pixel-escuro); }
+
+/* cartões da loja, conquistas e coleção */
+.item-conquista, .item-loja, .item-heroi, .lista-itens > div, .lista-colecao > div, .upgrade-opcao, .opcao-upgrade {
+    border-radius: 0 !important;
+    border-color: #c8963e !important;
+}
+.menu input[type="checkbox"] { accent-color: #c8963e; }
+
+/* joystick */
+#joystick-base { border-color: rgba(200, 150, 62, 0.6) !important; }
+#joystick-stick { background: rgba(200, 150, 62, 0.85) !important; border-radius: 50%; }
+
+/* ===== Loja no celular: o botão de comprar fica embaixo do texto (antes invadia a descrição) ===== */
+@media (max-width: 600px) {
+    .item-loja { flex-direction: column !important; align-items: stretch !important; gap: 8px; }
+    .item-loja .heroi-info, .item-loja .melhoria-info { width: 100%; }
+    .item-loja .heroi-acao, .item-loja .melhoria-acao { width: 100%; }
+    .item-loja .heroi-acao button, .item-loja .melhoria-acao button { width: 100%; margin: 0; }
+    .item-loja h3 { overflow-wrap: anywhere; }
+    .loja-rodape { flex-wrap: wrap; gap: 8px; }
+}
+
+@media (max-width: 600px) {
+    .loja-rodape { flex-wrap: nowrap !important; gap: 6px; }
+    .loja-rodape button { flex: 1; font-size: 14px !important; padding: 8px 6px !important; margin: 0 !important; }
+}
+
+/* ===== Menu inicial: cena da masmorra + título + botões agrupados ===== */
+#menus #menu-inicial {
+    position: fixed; inset: 0; left: 0; top: 0; transform: none; width: 100%; height: 100%;
+    max-width: none; max-height: none; min-width: 0; padding: 0; border: 0; border-radius: 0;
+    background: #0d0816; box-shadow: none; overflow: hidden;
+}
+#menus #menu-inicial.ativo { display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+#menu-cena { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; image-rendering: pixelated; }
+#menu-inicial .titulo-bloco, #menu-inicial .menu-botoes { position: relative; z-index: 1; }
+.titulo-bloco { padding: max(18px, 4vh) 12px 0; text-align: center; }
+#menus #menu-inicial h1 { margin: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+#menu-inicial h1 .t1 {text-transform: uppercase;
+    font-size: clamp(54px, 15vw, 96px); letter-spacing: 8px; color: #ffd93d;
+    font-weight: 400; text-shadow: 0 4px 0 #b8741a, 0 7px 0 #1a0f2a, 3px 3px 0 #1a0f2a, 0 0 28px rgba(255, 140, 30, 0.65);
+}
+#menu-inicial h1 .t2 {
+    margin-top: 6px; padding: 4px 14px; font-size: clamp(20px, 6vw, 34px); letter-spacing: 3px; color: #f5e6c8; text-transform: uppercase;
+    background: linear-gradient(90deg, transparent, rgba(26, 15, 42, 0.85) 18%, rgba(26, 15, 42, 0.85) 82%, transparent);
+    text-shadow: 2px 2px 0 #1a0f2a;
+}
+#menu-inicial .sub { margin: 8px 0 0; font-size: 14px; color: #cdbfa6; text-shadow: 2px 2px 0 #1a0f2a; }
+.menu-botoes { width: min(92vw, 380px); padding-bottom: max(14px, 3vh); display: flex; flex-direction: column; gap: 8px; }
+#menus #menu-inicial .menu-botoes button { width: 100%; margin: 0; min-height: 46px; }
+#menus #menu-inicial #btn-iniciar { min-height: 60px; font-size: 24px !important; letter-spacing: 3px; text-transform: uppercase; box-shadow: inset 0 -5px 0 #1d4425, inset 0 4px 0 #6bd47e, 0 0 0 3px #c8963e !important; }
+#menus #menu-inicial #btn-continuar-partida { min-height: 52px; font-size: 18px; box-shadow: inset 0 -4px 0 #4d3908, inset 0 3px 0 #e0b84a, 0 0 0 3px #c8963e !important; }
+#menu-inicial .linha-modo { margin: 0; }
+#menus #menu-inicial .linha-modo button { min-height: 34px; font-size: 13px; background: #2a1d3d; box-shadow: inset 0 -3px 0 #1a1128, inset 0 2px 0 #4a3566; }
+#menus #menu-inicial .btn-larga { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 17px; }
+.menu-grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#menus #menu-inicial .btn-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; padding: 6px 2px; font-size: 11px; letter-spacing: 0; }
+#menu-inicial .btn-tile .ico { width: 28px; height: 28px; }
+#menu-inicial .btn-larga .ico { width: 26px; height: 26px; }
+.ico-bau { background-image: var(--ico-bau); } .ico-trofeu { background-image: var(--ico-trofeu); }
+.ico-livro { background-image: var(--ico-livro); } .ico-engrenagem { background-image: var(--ico-engrenagem); } .ico-controle { background-image: var(--ico-controle); }
+@media (max-height: 640px) {
+    #menu-inicial h1 .t1 {text-transform: uppercase; font-size: clamp(40px, 12vw, 70px); }
+    #menus #menu-inicial #btn-iniciar { min-height: 50px; font-size: 20px !important; }
+    #menus #menu-inicial .menu-botoes button { min-height: 40px; } #menus #menu-inicial .btn-tile { min-height: 54px; }
+}
+/* ===== Faixa de aviso (instalar / apoio) e popup ===== */
+.faixa-aviso { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12px; line-height: 1.25; color: #f5e6c8; text-align: left;
+    background: #1d1629; border: 3px solid var(--pixel-escuro); box-shadow: 0 0 0 2px #c8963e; }
+.faixa-aviso.hidden { display: none; }
+.faixa-aviso span { flex: 1; }
+.faixa-bts { display: flex; flex-direction: column; gap: 4px; }
+#menus #menu-inicial .faixa-bts button, #apoio-popup button { width: auto; min-height: 30px; padding: 4px 10px; font-size: 12px; margin: 0; }
+#apoio-popup { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8, 4, 16, 0.78); }
+#apoio-popup.hidden { display: none; }
+.popup-caixa { width: min(88vw, 360px); padding: 16px; background: #1d1629; color: #f5e6c8; text-align: center; border: 4px solid var(--pixel-escuro); box-shadow: 0 0 0 3px #c8963e, 0 0 0 6px var(--pixel-escuro); }
+.popup-caixa h3 { margin: 0 0 8px; color: #ffd93d; text-shadow: 2px 2px 0 var(--pixel-escuro); }
+.popup-caixa p { margin: 6px 0; font-size: 14px; }
+.popup-bts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+#apoio-popup button { background: #4a3566; color: #f5e6c8; border: 3px solid var(--pixel-escuro); border-radius: 0; box-shadow: inset 0 -4px 0 #2f2145, inset 0 3px 0 #6b4f8f; font-size: 14px; min-height: 38px; }
+#apoio-popup button.hidden, #apoio-popup input.hidden { display: none; }
+#apoio-campo { width: 100%; margin-top: 8px; box-sizing: border-box; font-size: 11px; padding: 4px; background: #0e0817; color: #f5e6c8; border: 2px solid #c8963e; }
+.popup-msg { min-height: 18px; color: #9be3a4; }
+#menu-config #btn-instalar-app, #menu-config #btn-apoiar-jogo { width: 100%; margin-bottom: 8px; }
