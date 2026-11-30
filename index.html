@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Horda da Masmorra</title>
+    <meta name="theme-color" content="#0d0d1a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Horda da Masmorra">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icones/icone-192.png">
+    <link rel="apple-touch-icon" href="icones/icone-192.png">
+    <link rel="stylesheet" href="css/estilo.css">
+    <link rel="stylesheet" href="css/tema.css">
+</head>
+<body class="em-menu">
+    <canvas id="canvas" tabindex="0"></canvas>
+    <div id="ui">
+        <button id="btn-mudo" title="Alternar som (M)" aria-label="Som"></button>
+        <button id="btn-tela-cheia" class="hidden" title="Tela cheia" aria-label="Tela cheia"></button>
+        <button id="btn-pausa" title="Pausar (P ou Espaço)" aria-label="Pausar"></button>
+        <button id="btn-zoom-mais" title="Aproximar (+ ou roda do mouse)" aria-label="Aproximar"></button>
+        <button id="btn-zoom-menos" title="Afastar (- ou roda do mouse)" aria-label="Afastar"></button>
+        <div id="dica-inicial" class="hidden"></div>
+        <div id="boss-health-bar" class="hidden">
+            <div id="boss-health-name"></div>
+            <div id="boss-health-bg"><div id="boss-health-fill"></div></div>
+        </div>
+        <div id="hud">
+            <div id="vida" class="barra barra-vida"><i class="ico ico-coracao"></i><div class="barra-cx"><div id="vida-fill" class="barra-fill"></div><span class="barra-txt"><span id="vida-valor">100</span>/<span id="vida-max">100</span></span></div></div>
+            <div id="xp" class="barra barra-xp"><span class="nv">Nv <span id="nivel">1</span></span><div class="barra-cx"><div id="xp-fill" class="barra-fill"></div><span class="barra-txt"><span id="xp-valor">0</span>/<span id="xp-prox">100</span></span></div></div>
+            <div class="chips">
+                <div id="ouro" class="chip"><i class="ico ico-moeda"></i><span id="ouro-valor">0</span></div>
+                <div id="tempo" class="chip"><i class="ico ico-relogio"></i><span id="tempo-valor">00:00</span></div>
+            </div>
+            <div id="passivos-hud" title="Itens Passivos"></div>
+            <!-- Etapa 12: Revive HUD -->
+            <div id="revive-hud" class="hidden" title="Segundo Fôlego">
+                <span id="revive-icon">💓</span>
+                <span id="revive-usos">1</span>
+            </div>
+        </div>
+        <div id="joystick" class="hidden">
+            <div id="joystick-base"></div>
+            <div id="joystick-stick"></div>
+        </div>
+        <!-- Etapa 12: Evento aviso no topo -->
+        <div id="evento-aviso" class="hidden"></div>
+        <!-- Etapa 12: Indicador de baú na borda -->
+        <div id="bau-indicador" class="hidden"></div>
+    </div>
+    <div id="menus">
+        <div id="menu-inicial" class="menu ativo">
+            <canvas id="menu-cena"></canvas>
+            <div class="titulo-bloco">
+                <h1 aria-label="Horda da Masmorra"><span class="t1"><canvas id="logo-horda"></canvas></span><span class="t2">da Masmorra</span></h1>
+                <p class="sub">Sobreviva o máximo que puder!</p>
+            </div>
+            <div class="menu-botoes">
+                <button id="btn-continuar-partida" class="hidden">▶ Continuar partida</button>
+                <button id="btn-iniciar">Iniciar Jogo</button>
+                <div class="linha-modo">
+                    <button id="btn-dificuldade" title="Toque para trocar">Dificuldade: Normal</button>
+                </div>
+                <button id="btn-loja" class="btn-larga"><i class="ico ico-bau"></i><span>Loja e Heróis</span></button>
+                <div class="menu-grade">
+                    <button id="btn-conquistas" class="btn-tile"><i class="ico ico-trofeu"></i><span>Conquistas</span></button>
+                    <button id="btn-colecao" class="btn-tile"><i class="ico ico-livro"></i><span>Coleção</span></button>
+                    <button id="btn-config" class="btn-tile"><i class="ico ico-engrenagem"></i><span>Config.</span></button>
+                    <button id="btn-controles" class="btn-tile"><i class="ico ico-controle"></i><span>Controles</span></button>
+                </div>
+                <div id="faixa-aviso" class="faixa-aviso hidden"></div>
+            </div>
+        </div>
+        <div id="menu-config" class="menu">
+            <h2>Configurações</h2>
+            <div class="config-item">
+                <label>
+                    <input type="checkbox" id="config-tremor" checked>
+                    <span>Tremor de Tela</span>
+                </label>
+            </div>
+            <div class="config-item">
+                <label>
+                    <input type="checkbox" id="config-mudo">
+                    <span>Mutar Som</span>
+                </label>
+            </div>
+            <div class="config-item">
+                <label>
+                    <input type="checkbox" id="config-musica" checked>
+                    <span>Música</span>
+                </label>
+            </div>
+            <div class="config-item" id="config-modo-infinito-item" style="display: none;">
+                <label>
+                    <input type="checkbox" id="config-modo-infinito">
+                    <span>Modo Infinito (sem chefe final)</span>
+                </label>
+            </div>
+            <button id="btn-instalar-app">Instalar o app</button>
+            <button id="btn-apoiar-jogo">Apoie o jogo</button>
+            <button id="btn-voltar-config">Voltar</button>
+        </div>
+        <div id="menu-controles" class="menu">
+            <h2>Controles</h2>
+            <p><strong>PC:</strong> WASD ou Setas para mover</p>
+            <p><strong>Celular:</strong> toque e arraste em qualquer lugar da tela</p>
+            <p><strong>Pausar:</strong> botão ⏸ no canto, P ou Espaço</p>
+            <p><strong>Zoom:</strong> botões 🔍, roda do mouse ou teclas + e −</p>
+            <p>Sua partida fica guardada: se fechar o jogo, é só voltar e tocar em "Continuar partida".</p>
+            <button id="btn-voltar">Voltar</button>
+        </div>
+        <div id="menu-conquistas" class="menu">
+            <h2>Conquistas</h2>
+            <div id="lista-conquistas" class="lista-conquistas"></div>
+            <button id="btn-voltar-conquistas">Voltar</button>
+        </div>
+        <div id="menu-colecao" class="menu">
+            <h2>Coleção de Uniões</h2>
+            <p>Evoluções de união desbloqueadas (Arma Nv.Máx + Passivo)</p>
+            <div id="lista-colecao" class="lista-colecao"></div>
+            <button id="btn-voltar-colecao">Voltar</button>
+        </div>
+        <div id="menu-pausa" class="menu">
+            <h2>Pausado</h2>
+            <button id="btn-continuar">Continuar</button>
+            <button id="btn-loja-pause">Loja e Heróis</button>
+            <button id="btn-reiniciar">Reiniciar</button>
+            <button id="btn-sair">Sair ao Menu</button>
+        </div>
+        <div id="menu-gameover" class="menu">
+            <h2>Game Over</h2>
+            <p>Você sobreviveu <span id="tempo-final">00:00</span></p>
+            <p>Nível alcançado: <span id="nivel-final">1</span></p>
+            <p>Inimigos derrotados: <span id="inimigos-final">0</span></p>
+            <p>Ouro ganho: <span id="ouro-final">0</span></p>
+            <button id="btn-jogar-novamente">Jogar Novamente</button>
+            <button id="btn-loja-gameover">Loja e Heróis</button>
+            <button id="btn-menu">Menu Inicial</button>
+        </div>
+        <div id="menu-levelup" class="menu">
+            <h2>Subiu de Nível! Escolha um upgrade:</h2>
+            <div id="opcoes-upgrade"></div>
+            <!-- Etapa 12: Botões de level-up -->
+            <div id="levelup-botoes">
+                <button id="btn-reroll" title="Rolar de novo (R) - 2 usos">🔀 Rolar de novo <span id="reroll-usos">2</span></button>
+                <button id="btn-skip" title="Pular (X) - ganha ouro">⏭️ Pular</button>
+                <button id="btn-banir" title="Banir (B) - 1 uso">🚫 Banir <span id="banir-usos">1</span></button>
+            </div>
+        </div>
+        <div id="menu-loja" class="menu">
+            <h2>Loja e Heróis</h2>
+            <div class="loja-topo">
+                <div class="ouro-display">Seu Ouro: <span id="ouro-total">0</span> 💰</div>
+            </div>
+            <div class="loja-abas">
+                <button class="aba-ativa" data-aba="herois">Heróis</button>
+                <button data-aba="melhorias">Melhorias</button>
+            </div>
+            <div class="loja-conteudo">
+                <div id="aba-herois" class="aba-conteudo ativo">
+                    <div id="lista-herois" class="lista-itens"></div>
+                </div>
+                <div id="aba-melhorias" class="aba-conteudo">
+                    <div id="lista-melhorias" class="lista-itens"></div>
+                </div>
+            </div>
+            <div class="loja-rodape">
+                <button id="btn-apagar-save" class="btn-perigo">Apagar Progresso</button>
+                <button id="btn-voltar-loja">Voltar</button>
+            </div>
+        </div>
+    </div>
+    <div id="apoio-popup" class="hidden"><div class="popup-caixa"><div class="popup-miolo"></div></div></div>
+    <!-- Scripts clássicos - ordem importa: dependências primeiro -->
+    <script src="js/icones.js"></script>
+    <script src="js/arte.js"></script>
+    <script src="js/som.js"></script>
+    <script src="js/entrada.js"></script>
+    <script src="js/jogador.js"></script>
+    <script src="js/espacial.js"></script>
+    <script src="js/inimigos.js"></script>
+    <script src="js/armas.js"></script>
+    <script src="js/projeteis.js"></script>
+    <script src="js/mundo.js"></script>
+    <script src="js/cenario.js"></script>
+    <script src="js/salvamento.js"></script>
+    <script src="js/loja.js"></script>
+    <script src="js/conquistas.js"></script>
+    <script src="js/interface.js"></script>
+    <script src="js/menu-cena.js"></script>
+    <script src="js/apoio.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        // Botão de tela cheia (só aparece onde o navegador permite; iPhone não permite)
+        (function() {
+            var b = document.getElementById('btn-tela-cheia');
+            var el = document.documentElement;
+            var pedir = el.requestFullscreen || el.webkitRequestFullscreen;
+            if (!b || !pedir) return;
+            b.classList.remove('hidden');
+            b.addEventListener('click', function() {
+                var cheio = document.fullscreenElement || document.webkitFullscreenElement;
+                if (cheio) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+                else { try { pedir.call(el); } catch (e) {} }
+                b.blur();
+                var c = document.getElementById('canvas'); if (c) c.focus();
+            });
+        })();
+        // App instalável: registra o service worker (só funciona em http/https, não ao abrir o arquivo direto)
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('sw.js').catch(function() { /* sem offline: o jogo continua normal */ });
+            });
+        }
+    </script>
+</body>
+</html>

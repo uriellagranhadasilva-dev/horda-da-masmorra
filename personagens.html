@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Galeria de Personagens - Horda da Masmorra</title>
+    <link rel="stylesheet" href="css/estilo.css">
+    <style>
+        /* Estilos específicos da galeria */
+        .galeria-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .galeria-titulo {
+            text-align: center;
+            color: var(--heroi-cor);
+            text-shadow: 0 0 10px var(--heroi-cor);
+            margin-bottom: 8px;
+        }
+
+        .galeria-subtitulo {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 24px;
+        }
+
+        .secao-galeria {
+            margin-bottom: 40px;
+        }
+
+        .secao-titulo {
+            color: var(--ouro-cor);
+            border-bottom: 2px solid var(--ouro-cor);
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .secao-titulo::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--heroi-cor), var(--ouro-cor));
+            border-radius: 2px;
+        }
+
+        .personagens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .personagem-card {
+            background: var(--ui-bg);
+            border: 2px solid var(--ui-borda);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+            position: relative;
+            backdrop-filter: blur(8px);
+        }
+
+        .personagem-card:hover {
+            border-color: var(--heroi-cor);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0, 217, 255, 0.15);
+        }
+
+        .personagem-card.heroi {
+            border-left: 4px solid var(--xp-cor);
+        }
+
+        .personagem-card.inimigo {
+            border-left: 4px solid var(--inimigo-cor);
+        }
+
+        .personagem-tipo {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .personagem-tipo.heroi {
+            background: var(--xp-cor);
+            color: var(--bg-cor);
+        }
+
+        .personagem-tipo.inimigo {
+            background: var(--inimigo-cor);
+            color: #fff;
+        }
+
+        .personagem-sprite-container {
+            width: 128px;
+            height: 128px;
+            margin: 0 auto 16px;
+            position: relative;
+        }
+
+        .personagem-sprite {
+            width: 128px;
+            height: 128px;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+        }
+
+        .personagem-nome {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 0 0 4px 0;
+            color: var(--texto-cor);
+        }
+
+        .personagem-classe {
+            font-size: 13px;
+            color: var(--heroi-cor);
+            margin: 0 0 12px 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .personagem-desc {
+            font-size: 12px;
+            color: #888;
+            margin: 0 0 16px 0;
+            line-height: 1.4;
+            min-height: 40px;
+        }
+
+        .personagem-stats {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            font-size: 11px;
+        }
+
+        .stat-item {
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #aaa;
+            white-space: nowrap;
+        }
+
+        .stat-item strong {
+            color: var(--ouro-cor);
+        }
+
+        .btn-download {
+            background: linear-gradient(135deg, var(--botao-bg), var(--botao-hover));
+            color: var(--botao-texto);
+            border: 2px solid var(--ouro-cor);
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-download:hover {
+            background: var(--ouro-cor);
+            color: var(--bg-cor);
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(255, 221, 0, 0.4);
+        }
+
+        .ficha-geral-btn {
+            display: block;
+            width: 100%;
+            max-width: 300px;
+            margin: 30px auto 0;
+            padding: 16px 32px;
+            font-size: 16px;
+            background: linear-gradient(135deg, var(--heroi-cor), #0099cc);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            box-shadow: 0 4px 20px rgba(0, 217, 255, 0.4);
+        }
+
+        .ficha-geral-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 28px rgba(0, 217, 255, 0.6);
+        }
+
+        .voltar-topo {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--heroi-cor);
+            color: var(--bg-cor);
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 217, 255, 0.4);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .voltar-topo.visivel {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .voltar-topo:hover {
+            transform: scale(1.15);
+            box-shadow: 0 6px 24px rgba(0, 217, 255, 0.6);
+        }
+
+        @media (max-width: 600px) {
+            .personagens-grid {
+                grid-template-columns: 1fr;
+            }
+            .personagem-sprite-container {
+                width: 100px;
+                height: 100px;
+            }
+            .personagem-sprite {
+                width: 100px;
+                height: 100px;
+            }
+            .voltar-topo {
+                bottom: 20px;
+                right: 20px;
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="galeria-container">
+        <h1 class="galeria-titulo">📖 Galeria de Personagens</h1>
+        <p class="galeria-subtitulo">6 Heróis + 6 Inimigos — Sprites em escala 8x para referência</p>
+
+        <!-- Heróis -->
+        <section class="secao-galeria">
+            <h2 class="secao-titulo">⚔️ Heróis</h2>
+            <div class="personagens-grid" id="grid-herois"></div>
+        </section>
+
+        <!-- Inimigos -->
+        <section class="secao-galeria">
+            <h2 class="secao-titulo">👹 Inimigos</h2>
+            <div class="personagens-grid" id="grid-inimigos"></div>
+        </section>
+
+        <button class="ficha-geral-btn" id="btn-ficha-geral">📋 Baixar Ficha Geral (Tudo em uma imagem)</button>
+    </div>
+
+    <button class="voltar-topo" id="voltar-topo" title="Voltar ao topo">↑</button>
+
+    <!-- Canvas oculto para gerar sprites -->
+    <canvas id="canvas-sprite" width="128" height="128" style="display:none;"></canvas>
+
+    <!-- Scripts necessários -->
+    <script src="js/jogador.js"></script>
+    <script src="js/loja.js"></script>
+    <script>
+        // Dados dos heróis (mesmos da loja.js)
+        var HERois_DATA = [
+            { id: 'aldric', nome: 'Aldric', classe: 'Paladino', cor: '#4da6ff', desc: 'Cavaleiro sagrado que protege aliados e pune inimigos.', armaInicial: 'espada_sagrada', statsBase: { vida: 120, velocidade: 85, dano: 12, area: 1.0, velAtaque: 1.0, projeteis: 1, penetracao: 0, sorte: 0, imas: 0, ouroExtra: 0, regen: 0 } },
+            { id: 'nyx', nome: 'Nyx', classe: 'Assassina', cor: '#ff4da6', desc: 'Mestra das sombras, ataca rápido e esquiva com precisão.', armaInicial: 'adagas_sombrias', statsBase: { vida: 80, velocidade: 130, dano: 10, area: 0.8, velAtaque: 1.5, projeteis: 1, penetracao: 1, sorte: 10, imas: 0, ouroExtra: 0, regen: 0 } },
+            { id: 'morgana', nome: 'Morgana', classe: 'Feiticeira', cor: '#a64dff', desc: 'Controla magias arcanas de área massiva.', armaInicial: 'cajado_arcano', statsBase: { vida: 70, velocidade: 90, dano: 15, area: 1.5, velAtaque: 0.8, projeteis: 1, penetracao: 2, sorte: 0, imas: 0, ouroExtra: 0, regen: 0 } },
+            { id: 'brom', nome: 'Brom', classe: 'Berserker', cor: '#ff8800', desc: 'Fica mais forte conforme perde vida. Risco alto, recompensa alta.', armaInicial: 'machado_sangrento', statsBase: { vida: 150, velocidade: 70, dano: 18, area: 1.0, velAtaque: 0.9, projeteis: 1, penetracao: 0, sorte: 0, imas: 0, ouroExtra: 0, regen: 0 } },
+            { id: 'lira', nome: 'Lira', classe: 'Druida', cor: '#4dff88', desc: 'Invoca a natureza para curar e atacar à distância.', armaInicial: 'cajado_natureza', statsBase: { vida: 90, velocidade: 95, dano: 11, area: 1.2, velAtaque: 1.1, projeteis: 2, penetracao: 0, sorte: 5, imas: 1, ouroExtra: 0, regen: 2 } },
+            { id: 'sol', nome: 'Sol', classe: 'Arcanista', cor: '#ffdd00', desc: 'Mestre de projéteis perfurantes e magia pura.', armaInicial: 'orb_arcano', statsBase: { vida: 75, velocidade: 100, dano: 13, area: 1.0, velAtaque: 1.2, projeteis: 3, penetracao: 3, sorte: 0, imas: 0, ouroExtra: 10, regen: 0 } }
+        ];
+
+        // Dados dos inimigos (mesmos do inimigos.js)
+        var INIMIGOS_DATA = [
+            { id: 'morcego', nome: 'Morcego', tipo: 'Voador', cor: '#8866aa', stats: { raio: 10, vida: 15, velocidade: 160, dano: 6, xp: 3, ouro: 1 } },
+            { id: 'esqueleto', nome: 'Esqueleto', tipo: 'Corpo a Corpo', cor: '#aaaaaa', stats: { raio: 14, vida: 35, velocidade: 75, dano: 12, xp: 6, ouro: 2 } },
+            { id: 'slime', nome: 'Slime', tipo: 'Corpo a Corpo', cor: '#66cc66', stats: { raio: 16, vida: 50, velocidade: 50, dano: 10, xp: 8, ouro: 2 } },
+            { id: 'fantasma', nome: 'Fantasma', tipo: 'Etéreo', cor: '#88aaff', stats: { raio: 14, vida: 25, velocidade: 110, dano: 10, xp: 10, ouro: 3 } },
+            { id: 'orc', nome: 'Orc', tipo: 'Tanque', cor: '#886644', stats: { raio: 18, vida: 80, velocidade: 60, dano: 18, xp: 18, ouro: 5 } },
+            { id: 'caveiraCapuz', nome: 'Caveira com Capuz', tipo: 'Mago', cor: '#442266', stats: { raio: 15, vida: 40, velocidade: 85, dano: 14, xp: 12, ouro: 4 } }
+        ];
+
+        var canvas = document.getElementById('canvas-sprite');
+        var ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        // Renderizar heróis
+        var gridHerois = document.getElementById('grid-herois');
+        HERois_DATA.forEach(function(heroi) {
+            var card = document.createElement('div');
+            card.className = 'personagem-card heroi';
+            card.innerHTML =
+                '<span class="personagem-tipo heroi">Herói</span>' +
+                '<div class="personagem-sprite-container">' +
+                    '<canvas class="personagem-sprite" id="sprite-' + heroi.id + '" width="128" height="128"></canvas>' +
+                '</div>' +
+                '<h3 class="personagem-nome">' + heroi.nome + '</h3>' +
+                '<p class="personagem-classe">' + heroi.classe + '</p>' +
+                '<p class="personagem-desc">' + heroi.desc + '</p>' +
+                '<div class="personagem-stats">' +
+                    '<span class="stat-item">❤ <strong>' + heroi.statsBase.vida + '</strong></span>' +
+                    '<span class="stat-item">⚔ <strong>' + heroi.statsBase.dano + '</strong></span>' +
+                    '<span class="stat-item">🏃 <strong>' + heroi.statsBase.velocidade + '</strong></span>' +
+                '</div>' +
+                '<button class="btn-download" data-id="' + heroi.id + '" data-tipo="heroi">💾 Baixar PNG</button>';
+            gridHerois.appendChild(card);
+
+            // Desenhar sprite 8x (16px base * 8 = 128px)
+            var spriteCanvas = document.getElementById('sprite-' + heroi.id);
+            var spriteCtx = spriteCanvas.getContext('2d');
+            spriteCtx.imageSmoothingEnabled = false;
+            var grade = SpriteFactory.heroi(heroi.id);
+            var sprite = grade && grade[0] && grade[0][0];
+            if (sprite) {
+                var esc = Math.max(1, Math.floor(128 / sprite.largura));
+                var off = Math.floor((128 - sprite.largura * esc) / 2);
+                sprite.desenhar(spriteCtx, off, off, esc);
+            }
+        });
+
+        // Renderizar inimigos
+        var gridInimigos = document.getElementById('grid-inimigos');
+        INIMIGOS_DATA.forEach(function(inimigo) {
+            var card = document.createElement('div');
+            card.className = 'personagem-card inimigo';
+            card.innerHTML =
+                '<span class="personagem-tipo inimigo">Inimigo</span>' +
+                '<div class="personagem-sprite-container">' +
+                    '<canvas class="personagem-sprite" id="sprite-inimigo-' + inimigo.id + '" width="128" height="128"></canvas>' +
+                '</div>' +
+                '<h3 class="personagem-nome">' + inimigo.nome + '</h3>' +
+                '<p class="personagem-classe">' + inimigo.tipo + '</p>' +
+                '<p class="personagem-desc">Raio: ' + inimigo.stats.raio + ' | Vel: ' + inimigo.stats.velocidade + ' | XP: ' + inimigo.stats.xp + ' | Ouro: ' + inimigo.stats.ouro + '</p>' +
+                '<div class="personagem-stats">' +
+                    '<span class="stat-item">❤ <strong>' + inimigo.stats.vida + '</strong></span>' +
+                    '<span class="stat-item">⚔ <strong>' + inimigo.stats.dano + '</strong></span>' +
+                    '<span class="stat-item">🏃 <strong>' + inimigo.stats.velocidade + '</strong></span>' +
+                '</div>' +
+                '<button class="btn-download" data-id="' + inimigo.id + '" data-tipo="inimigo">💾 Baixar PNG</button>';
+            gridInimigos.appendChild(card);
+
+            // Desenhar sprite 8x
+            var spriteCanvas = document.getElementById('sprite-inimigo-' + inimigo.id);
+            var spriteCtx = spriteCanvas.getContext('2d');
+            spriteCtx.imageSmoothingEnabled = false;
+            var gradeIni = SpriteFactory.inimigo(inimigo.id, inimigo.stats.raio);
+            var sprite = gradeIni && gradeIni[0] && gradeIni[0][0];
+            if (sprite) {
+                var escI = Math.max(1, Math.floor(128 / sprite.largura));
+                var offI = Math.floor((128 - sprite.largura * escI) / 2);
+                sprite.desenhar(spriteCtx, offI, offI, escI);
+            }
+        });
+
+        // Eventos de download
+        document.querySelectorAll('.btn-download').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var id = this.dataset.id;
+                var tipo = this.dataset.tipo;
+                var canvas = document.getElementById('sprite-' + (tipo === 'heroi' ? '' : 'inimigo-') + id);
+                if (canvas) {
+                    var link = document.createElement('a');
+                    link.download = (tipo === 'heroi' ? 'heroi_' : 'inimigo_') + id + '_8x.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                }
+            });
+        });
+
+        // Ficha geral - combinar todos em uma imagem
+        document.getElementById('btn-ficha-geral').addEventListener('click', function() {
+            var cols = 6;
+            var rows = 2;
+            var spriteSize = 128;
+            var padding = 16;
+            var labelHeight = 28;
+            var canvasWidth = cols * (spriteSize + padding) + padding;
+            var canvasHeight = rows * (spriteSize + padding + labelHeight) + padding + 60;
+
+            var fichaCanvas = document.createElement('canvas');
+            fichaCanvas.width = canvasWidth;
+            fichaCanvas.height = canvasHeight;
+            var fichaCtx = fichaCanvas.getContext('2d');
+            fichaCtx.imageSmoothingEnabled = false;
+
+            // Fundo
+            fichaCtx.fillStyle = '#1a1a2e';
+            fichaCtx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+            // Título
+            fichaCtx.fillStyle = '#00d9ff';
+            fichaCtx.font = 'bold 28px Arial';
+            fichaCtx.textAlign = 'center';
+            fichaCtx.fillText('MASMORRA ROGUELIKE - FICHA DE PERSONAGENS', canvasWidth / 2, 40);
+
+            // Desenhar heróis (linha 1)
+            HERois_DATA.forEach(function(heroi, i) {
+                var x = padding + i * (spriteSize + padding);
+                var y = padding + 60;
+
+                var spriteCanvas = document.getElementById('sprite-' + heroi.id);
+                fichaCtx.drawImage(spriteCanvas, x, y, spriteSize, spriteSize);
+
+                // Label
+                fichaCtx.fillStyle = '#4da6ff';
+                fichaCtx.font = 'bold 12px Arial';
+                fichaCtx.textAlign = 'center';
+                fichaCtx.fillText(heroi.nome, x + spriteSize/2, y + spriteSize + 20);
+            });
+
+            // Desenhar inimigos (linha 2)
+            INIMIGOS_DATA.forEach(function(inimigo, i) {
+                var x = padding + i * (spriteSize + padding);
+                var y = padding + 60 + spriteSize + padding + labelHeight;
+
+                var spriteCanvas = document.getElementById('sprite-inimigo-' + inimigo.id);
+                fichaCtx.drawImage(spriteCanvas, x, y, spriteSize, spriteSize);
+
+                // Label
+                fichaCtx.fillStyle = '#ff6b6b';
+                fichaCtx.font = 'bold 12px Arial';
+                fichaCtx.textAlign = 'center';
+                fichaCtx.fillText(inimigo.nome, x + spriteSize/2, y + spriteSize + 20);
+            });
+
+            // Baixar
+            var link = document.createElement('a');
+            link.download = 'ficha_personagens_masmorra.png';
+            link.href = fichaCanvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // Botão voltar ao topo
+        var voltarTopo = document.getElementById('voltar-topo');
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 200) {
+                voltarTopo.classList.add('visivel');
+            } else {
+                voltarTopo.classList.remove('visivel');
+            }
+        });
+
+        voltarTopo.addEventListener('click', function() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
