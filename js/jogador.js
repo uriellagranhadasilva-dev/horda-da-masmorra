@@ -1208,8 +1208,118 @@ var SpriteFactory = (function() {
         return criarSpriteFromData(P.d, n, n);
     }
 
+    // Projéteis com o formato do nome da arma (apontam para a direita; o jogo gira pelo ângulo de tiro):
+    // basico = lâmina/espada, sombras = adaga sombria, fogo = bola de fogo com cauda, trovão = estrela de energia,
+    // raio = relâmpago em zigue-zague, veneno = nuvem com bolhas, sagrado = estrela de luz, vento = corte em meia-lua
+    function projetilPorNome(tipo, raio) {
+        var T = Math.max(8, Math.round(raio * 2)), S = Math.min(T, 64);
+        var P = _novoPintor(S), c = S / 2 - 0.5, R = S / 2;
+        var contorno = [14, 10, 28], f = null;
+        function frac(v) { return v - Math.floor(v); }
+        function ruido(x) { return (((Math.imul(x + 11, 374761393) >>> 0) % 1000) / 1000); }
+        if (tipo === 'basico') {
+            f = function(nx, ny) {
+                if (nx >= -0.5 && nx <= 0.98) {
+                    var w = nx > 0.45 ? 0.2 * (1 - (nx - 0.45) / 0.53) : 0.2;
+                    if (Math.abs(ny) <= w) return Math.abs(ny) < 0.04 ? [170, 235, 255] : (ny < 0 ? [232, 250, 255] : [70, 175, 235]);
+                }
+                if (nx >= -0.62 && nx < -0.5 && Math.abs(ny) <= 0.5) return [255, 210, 80];
+                if (nx >= -0.9 && nx < -0.62 && Math.abs(ny) <= 0.09) return [140, 90, 50];
+                if (Math.hypot(nx + 0.96, ny) <= 0.1) return [255, 210, 80];
+                return null;
+            };
+        } else if (tipo === 'sombras') {
+            f = function(nx, ny) {
+                var w = nx >= 0 ? 0.36 * (1 - nx / 0.97) : 0.36 * (1 + nx / 0.85);
+                if (nx < -0.85 || nx > 0.97 || Math.abs(ny) > w) return null;
+                var borda = w - Math.abs(ny);
+                if (borda < 0.07) return ny < 0 ? [226, 150, 255] : [150, 70, 230];
+                if (Math.abs(ny) < 0.04) return [236, 190, 255];
+                return ny < 0 ? [96, 40, 160] : [58, 22, 110];
+            };
+        } else if (tipo === 'fogo') {
+            f = function(nx, ny, x) {
+                var dd = 9;
+                var dh = Math.hypot(nx - 0.3, ny) / 0.5;
+                if (dh <= 1) dd = dh;
+                if (nx < 0.3 && nx >= -0.95) {
+                    var tw = 0.5 * (nx + 0.95) / 1.25 * (0.75 + 0.5 * ruido(x));
+                    if (tw > 0.02) dd = Math.min(dd, Math.abs(ny) / tw);
+                }
+                if (dd > 1) return null;
+                var a = nx > -0.3 ? 255 : Math.round(255 * (0.45 + 0.55 * (nx + 0.95) / 0.65));
+                var col = dd < 0.35 ? [255, 250, 200] : dd < 0.65 ? [255, 200, 40] : dd < 0.88 ? [255, 110, 10] : [200, 40, 10];
+                return [col[0], col[1], col[2], a];
+            };
+        } else if (tipo === 'trovão' || tipo === 'trovao') {
+            f = function(nx, ny) {
+                var r = Math.hypot(nx, ny), ang = Math.atan2(ny, nx);
+                var rs = 0.36 + 0.62 * Math.pow(Math.abs(Math.cos(ang * 4)), 3);
+                if (r > rs) return null;
+                var q = r / rs;
+                return q < 0.3 ? [255, 255, 240] : q < 0.65 ? [255, 240, 60] : [255, 170, 20];
+            };
+        } else if (tipo === 'raio') {
+            f = function(nx, ny) {
+                if (Math.abs(nx) > 0.95) return null;
+                var zig = 0.3 * (4 * Math.abs(frac(nx * 1.6 + 0.5) - 0.5) - 1);
+                var d = Math.abs(ny - zig);
+                if (d > 0.14) return null;
+                return d < 0.05 ? [255, 255, 255] : [90, 205, 255];
+            };
+        } else if (tipo === 'veneno') {
+            var nuvens = [[0, 0, 0.55], [-0.45, 0.15, 0.4], [0.4, -0.2, 0.4], [0.1, 0.45, 0.35], [-0.1, -0.5, 0.35]];
+            var bolhas = [[-0.2, -0.1, 0.13], [0.3, 0.25, 0.1], [0.1, -0.45, 0.09]];
+            contorno = [20, 70, 30];
+            f = function(nx, ny) {
+                var best = 9, i;
+                for (i = 0; i < nuvens.length; i++) best = Math.min(best, Math.hypot(nx - nuvens[i][0], ny - nuvens[i][1]) / nuvens[i][2]);
+                if (best > 1) return null;
+                for (i = 0; i < bolhas.length; i++) {
+                    var db = Math.hypot(nx - bolhas[i][0], ny - bolhas[i][1]) / bolhas[i][2];
+                    if (db <= 1 && db > 0.55) return [215, 255, 205];
+                }
+                if (best > 0.84) return [34, 128, 46];
+                return _misturar([150, 255, 125], [52, 190, 72], best);
+            };
+        } else if (tipo === 'sagrado') {
+            f = function(nx, ny) {
+                var a = Math.pow(Math.abs(nx), 0.6) + Math.pow(Math.abs(ny), 0.6);
+                if (a > 1) return null;
+                return a < 0.55 ? [255, 255, 255] : a < 0.8 ? [255, 246, 170] : [255, 212, 80];
+            };
+            contorno = [150, 96, 12];
+        } else if (tipo === 'vento') {
+            contorno = [20, 80, 100];
+            f = function(nx, ny) {
+                var r = Math.hypot(nx, ny), cut = Math.hypot(nx + 0.38, ny);
+                if (r > 0.97 || cut < 0.88) return null;
+                var a = Math.round(255 * (0.5 + 0.5 * (1 - Math.abs(ny))));
+                return (0.97 - r < 0.1) ? [255, 255, 255, a] : [120, 240, 255, a];
+            };
+        }
+        if (!f) return null;
+        for (var y = 0; y < S; y++) {
+            for (var x = 0; x < S; x++) {
+                var col = f((x - c) / R, (y - c) / R, x);
+                if (col) P.px(x, y, col);
+            }
+        }
+        P.contorno(contorno);
+        var sp = criarSpriteFromData(P.d, S, S);
+        if (T <= S) return sp;
+        var c2 = document.createElement('canvas');
+        c2.width = T; c2.height = T;
+        var g2 = c2.getContext('2d');
+        g2.imageSmoothingEnabled = false;
+        g2.drawImage(sp.canvas, 0, 0, T, T);
+        return { canvas: c2, largura: T, altura: T, desenhar: sp.desenhar };
+    }
+
     function projetilPintado(tipo, raio) {
         if (tipo && tipo.indexOf('flecha') === 0) return flechaPintada(tipo);
+        var porNome = projetilPorNome(tipo, raio);
+        if (porNome) return porNome;
         var tamanho = Math.max(8, Math.round(raio * 2)); // raio pode ser decimal
         var P = _novoPintor(tamanho);
         var cor = CORES_BASE['proj' + tipo.charAt(0).toUpperCase() + tipo.slice(1)] || CORES_BASE.projBasico;

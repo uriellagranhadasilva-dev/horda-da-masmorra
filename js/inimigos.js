@@ -876,6 +876,7 @@ var GerenciadorInimigos = (function() {
             var rampa = Math.min(1, (this.tempoDecorrido || 0) / 480); // aumentos graduais: chegam ao máximo aos 8 min
             var qtd = Math.min(3 + Math.floor(this.dificuldade * 0.9), 17);
             qtd = Math.round(qtd * (1 + 0.25 * rampa)); // até +25% de inimigos
+            qtd += Math.min(6, Math.floor(Math.max(0, (this.tempoDecorrido || 0) - 630) / 90)); // depois do nível 15: +1 por leva a cada 1,5 min (até +6)
             qtd = Math.min(qtd, Math.max(0, MAX_INIMIGOS - inimigosAtivos));
 
             for (var i = 0; i < qtd; i++) {
@@ -971,6 +972,14 @@ var GerenciadorInimigos = (function() {
         var multVida = (1 + (this.dificuldade - 1) * 0.15) * (1 + 0.20 * Math.min(1, (this.tempoDecorrido || 0) / 480)); // até +20% de vida aos 8 min
         var multDano = (1 + (this.dificuldade - 1) * 0.18) * (1 + (this.dificuldade >= 2 ? 0.45 : 0.30) * Math.min(1, (this.tempoDecorrido || 0) / 480)); // dano cresce aos poucos: +30% (Difícil) / +45% (Pesadelo) aos 8 min
         var multVel = 1 + (this.dificuldade - 1) * 0.035;
+        // Depois do nível 15 (10 min 30 s) a dificuldade continua subindo aos poucos, para a partida nunca "zerar":
+        // a cada 45 s: +5% de vida, +4% de dano e +1% de velocidade (velocidade com teto de +25%)
+        var extra = Math.max(0, ((this.tempoDecorrido || 0) - 630) / 45);
+        if (extra > 0) {
+            multVida *= 1 + 0.05 * extra;
+            multDano *= 1 + 0.04 * extra;
+            multVel *= Math.min(1.25, 1 + 0.01 * extra);
+        }
         var multXp = 1 + (this.dificuldade - 1) * 0.1;
         var multOuro = 1 + (this.dificuldade - 1) * 0.08;
 

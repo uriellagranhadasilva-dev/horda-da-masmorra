@@ -1,3 +1,5 @@
+// Fator geral do dano das armas do herói (v27: 0,85 = -15%, para a partida não ficar fácil demais depois do nível 15)
+var FATOR_DANO_ARMAS = 0.85;
 // ============================================================
 // ITENS PASSIVOS - Novos para Etapa 8
 // ============================================================
@@ -403,7 +405,7 @@ var Arma = (function() {
 
         for (var i = 0; i < totalProj; i++) {
             var angulo = anguloBase + inicio + i * this.espalhamento;
-            var dano = this.danoBase * this.jogador.danoMult;
+            var dano = this.danoBase * this.jogador.danoMult * FATOR_DANO_ARMAS;
             // Chance de crítico baseada na sorte
             var critico = Math.random() < 0.05 * this.jogador.sorteMult;
             if (critico) dano *= 2;
@@ -701,8 +703,8 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Cortes de Vento',
         desc: 'Múltiplos projéteis em leque largo, alta velocidade',
         config: {
-            dano: 15, velocidade: 500, raio: 6, intervalo: 0.45,
-            projeteis: 6, espalhamento: 0.5, tipoProjetil: 'vento', cor: '#aaffff',
+            dano: 12, velocidade: 500, raio: 6, intervalo: 0.45,
+            projeteis: 4, espalhamento: 0.5, tipoProjetil: 'vento', cor: '#aaffff',
             maxNivel: 5,
             evolucao: { nivel: 5, novaArma: 'furacao', nome: 'Furacão' },
             passivoEvolucao: 'botasLeves' // Botas Leves
@@ -712,8 +714,8 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Furacão',
         desc: 'Ventania contínua que empurra e dilacera inimigos',
         config: {
-            dano: 28, velocidade: 550, raio: 8, intervalo: 0.5,
-            projeteis: 10, espalhamento: 0.55, tipoProjetil: 'vento', cor: '#88ffff',
+            dano: 22, velocidade: 550, raio: 8, intervalo: 0.5,
+            projeteis: 6, espalhamento: 0.55, tipoProjetil: 'vento', cor: '#88ffff',
             maxNivel: 7,
             evolucao: { nivel: 7, novaArma: 'tornado', nome: 'Tornado' }
         }
@@ -722,8 +724,8 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Tornado',
         desc: 'Vórtice estacionário que suga e destrói tudo',
         config: {
-            dano: 55, velocidade: 0, raio: 40, intervalo: 3.5,
-            projeteis: 2, espalhamento: 0, tipoProjetil: 'vento', cor: '#66ffff',
+            dano: 45, velocidade: 0, raio: 40, intervalo: 3.5,
+            projeteis: 1, espalhamento: 0, tipoProjetil: 'vento', cor: '#66ffff',
             maxNivel: 10, maxTempoVida: 5.0
         }
     },
@@ -845,8 +847,8 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Tornado ∞',
         desc: 'FÚRIA DOS VENTOS: Múltiplos vórtices que seguem o jogador, sugam tudo, cortam em área enorme',
         config: {
-            dano: 85, velocidade: 0, raio: 55, intervalo: 2.5,
-            projeteis: 3, espalhamento: 0, tipoProjetil: 'vento', cor: '#44ffff',
+            dano: 70, velocidade: 0, raio: 55, intervalo: 2.5,
+            projeteis: 2, espalhamento: 0, tipoProjetil: 'vento', cor: '#44ffff',
             maxNivel: 1, maxTempoVida: 7.0,
             uniao: true, armaBase: 'vento', passivoRequerido: 'botasLeves'
         }
@@ -986,7 +988,7 @@ Arma.prototype._atualizarCorte = function(dt, inimigos, som, callbacks) {
     var ang0 = Math.atan2(dy0, dx0);
     var angs = dois ? [ang0, ang0 + Math.PI] : [ang0];
     var R = Math.min(this.raioBase * (0.8 + 0.3 * j.areaMult), 230) * 0.9 + 30, meia = 0.95;
-    var dano = this.danoBase * j.danoMult, acertou = false, hash = inimigos.spatialHash;
+    var dano = this.danoBase * j.danoMult * FATOR_DANO_ARMAS, acertou = false, hash = inimigos.spatialHash;
     for (var s = 0; s < angs.length; s++) {
         var ang = angs[s];
         var g = { ang: ang, R: R, meia: meia, t: 0.2, tmax: 0.2, fagulhas: [], acertos: 0 };
@@ -1035,7 +1037,7 @@ Arma.prototype._atualizarArea = function(dt, inimigos, som, callbacks) {
     this._pontos = pontos;
     var intervalo = Math.max(0.15, this.intervaloBase / j.velAtaqueMult);
     var chave = '_h_' + this.id;
-    var dano = this.danoBase * j.danoMult;
+    var dano = this.danoBase * j.danoMult * FATOR_DANO_ARMAS;
     var hash = inimigos.spatialHash;
     for (var p = 0; p < pontos.length; p++) {
         var pt = pontos[p];
