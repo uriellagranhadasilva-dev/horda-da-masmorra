@@ -38,6 +38,20 @@ var ARTE = (function() {
             desenhar: function(ctx, x, y, escala) {
                 escala = escala || 1;
                 ctx.drawImage(this.canvas, x, y, this.largura * escala, this.altura * escala);
+            },
+            // Silhueta branca (clarão de acerto): criada só na primeira vez que o sprite é atingido
+            desenharBranco: function(ctx, x, y, w, h) {
+                var b = this._branco;
+                if (!b) {
+                    b = this._branco = document.createElement('canvas');
+                    b.width = this.largura; b.height = this.altura;
+                    var g = b.getContext('2d');
+                    g.drawImage(this.canvas, 0, 0);
+                    g.globalCompositeOperation = 'source-in';
+                    g.fillStyle = '#ffffff';
+                    g.fillRect(0, 0, b.width, b.height);
+                }
+                ctx.drawImage(b, x, y, w || this.largura, h || this.altura);
             }
         };
     }

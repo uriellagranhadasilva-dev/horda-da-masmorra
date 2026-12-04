@@ -88,7 +88,7 @@
     function qual() {
         L = ler(); var agora = Date.now();
         if (!instalado() && !L.instalou && L.aberturas >= 2 && (L.instVezes || 0) < 3 && agora >= (L.instProx || 0) && (noItch() || ios() || depois)) return 'instalar';
-        if (!L.apoiou && (L.partidas || 0) >= 5 && agora >= L.inicio + 7 * DIA && agora >= (L.apoioProx || 0)) return 'apoio';
+        if (!L.apoiou && (L.partidas || 0) >= 3 && (L.apoioVezes || 0) < 3 && agora >= L.inicio + 4 * DIA && agora >= (L.apoioProx || 0)) return 'apoio';
         return null;
     }
     function esconderFaixa() { var f = $('faixa-aviso'); if (f) { f.classList.add('hidden'); f.innerHTML = ''; } tipoAtual = null; }
@@ -108,11 +108,12 @@
             var sim = $('faixa-sim'); if (sim) sim.onclick = function() { if (depois) depois.prompt(); esconderFaixa(); };
             $('faixa-nao').onclick = function() { var X = ler(); X.instProx = Date.now() + 15 * DIA; gravar(X); esconderFaixa(); };
         } else {
+            if (!mostrouTipo.apoio) { L.apoioVezes = (L.apoioVezes || 0) + 1; gravar(L); }
             f.innerHTML = '<span>O jogo é grátis e sem anúncios. Se está curtindo, um Pix de qualquer valor ajuda a continuar.</span>' +
                 '<div class="faixa-bts"><button id="faixa-sim">Apoiar</button><button id="faixa-nao">Agora não</button></div>';
             f.classList.remove('hidden'); tipoAtual = t; mostrouTipo[t] = true;
             $('faixa-sim').onclick = function() { var X = ler(); X.apoioProx = Date.now() + 30 * DIA; gravar(X); esconderFaixa(); abrirApoio(); };
-            $('faixa-nao').onclick = function() { var X = ler(); X.apoioProx = Date.now() + 30 * DIA; gravar(X); esconderFaixa(); };
+            $('faixa-nao').onclick = function() { var X = ler(); X.apoioProx = Date.now() + 15 * DIA; gravar(X); esconderFaixa(); };
         }
     }
 

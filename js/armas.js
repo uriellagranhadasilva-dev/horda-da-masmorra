@@ -119,7 +119,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'coracaoFerro',
         nome: 'Coração de Ferro',
         desc: 'Aumenta a vida máxima permanentemente',
-        icone: '❤️',
+        icone: 'coracao',
         cor: '#ff4444',
         tipo: 'vidaMax',
         valorBase: 30,
@@ -131,7 +131,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'botasLeves',
         nome: 'Botas Leves',
         desc: 'Aumenta a velocidade de movimento',
-        icone: '👟',
+        icone: 'bota',
         cor: '#88ccff',
         tipo: 'velocidade',
         valorBase: 0.10,
@@ -143,7 +143,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'tomoAntigo',
         nome: 'Tomo Antigo',
         desc: 'Reduz o tempo de recarga das armas',
-        icone: '📖',
+        icone: 'livro',
         cor: '#aa88ff',
         tipo: 'velAtaque',
         valorBase: 0.12,
@@ -155,7 +155,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'anelPoder',
         nome: 'Anel de Poder',
         desc: 'Aumenta o dano de todas as armas',
-        icone: '💍',
+        icone: 'anel',
         cor: '#ffcc00',
         tipo: 'dano',
         valorBase: 0.15,
@@ -167,7 +167,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'lenteCristal',
         nome: 'Lente de Cristal',
         desc: 'Aumenta a área de efeito das armas',
-        icone: '🔍',
+        icone: 'lupa',
         cor: '#00ffff',
         tipo: 'area',
         valorBase: 0.20,
@@ -179,7 +179,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'imaAlma',
         nome: 'Ímã de Alma',
         desc: 'Aumenta o raio de coleta de XP e ouro',
-        icone: '🧲',
+        icone: 'ima',
         cor: '#ff88ff',
         tipo: 'imaXP',
         valorBase: 40,
@@ -191,7 +191,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'trevoDourado',
         nome: 'Trevo Dourado',
         desc: 'Aumenta sorte: crítico, ouro e XP',
-        icone: '🍀',
+        icone: 'trevo',
         cor: '#88ff88',
         tipo: 'sorte',
         valorBase: 0.15,
@@ -203,7 +203,7 @@ var PASSIVOS_DISPONIVEIS = {
         id: 'amuletoVital',
         nome: 'Amuleto Vital',
         desc: 'Regenera vida por segundo',
-        icone: '💚',
+        icone: 'coracaoVerde',
         cor: '#44ff44',
         tipo: 'regen',
         valorBase: 1.5,
@@ -345,6 +345,7 @@ var Arma = (function() {
         }
 
         // Armas de área (lâminas giratórias, aura) não atiram
+        if (this.config && this.config.corte) { this._atualizarCorte(dt, inimigos, som, callbacks); return; }
         if (this.config && (this.config.orbita || this.config.aura)) {
             this._atualizarArea(dt, inimigos, som, callbacks);
             return;
@@ -386,7 +387,9 @@ var Arma = (function() {
         if (this.config && this.config.mira === 'joystick' && (this.jogador.ultimaDirX || this.jogador.ultimaDirY)) {
             anguloBase = Math.atan2(this.jogador.ultimaDirY || 0, this.jogador.ultimaDirX || 0);
         }
-        var totalProj = this.projeteisBase + this.jogador.projeteisExtra;
+        // Lâminas Sombrias: o bônus de projéteis da loja só vale a partir do nível 3 da arma (no início é um só)
+        var extraProj = (this.config && this.config.extraProjDeNivel && this.nivel < this.config.extraProjDeNivel) ? 0 : this.jogador.projeteisExtra;
+        var totalProj = this.projeteisBase + extraProj;
         var inicio = -(totalProj - 1) * this.espalhamento / 2;
 
         // Para armas estacionárias (velocidade 0, ex: Tornado), spawnar no alvo
@@ -631,9 +634,9 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Lâminas Sombrias',
         desc: 'Tiro rápido, alta penetração, busca alvos',
         config: {
-            dano: 20, velocidade: 550, raio: 5, intervalo: 0.22,
+            dano: 16, velocidade: 400, raio: 5, intervalo: 0.45,
             projeteis: 1, espalhamento: 0, tipoProjetil: 'sombras', cor: '#aa44ff',
-            perfurante: true, maxAtingidos: 4, maxNivel: 5,
+            perfurante: true, maxAtingidos: 3, maxNivel: 5, extraProjDeNivel: 3,
             evolucao: { nivel: 5, novaArma: 'sombrasVivas', nome: 'Sombras Vivas' },
             passivoEvolucao: 'imaAlma' // Ímã de Alma
         }
@@ -642,9 +645,9 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Sombras Vivas',
         desc: 'Lâminas que perseguem inimigos independentemente',
         config: {
-            dano: 35, velocidade: 600, raio: 6, intervalo: 0.25,
-            projeteis: 2, espalhamento: 0.1, tipoProjetil: 'sombras', cor: '#cc66ff',
-            perfurante: true, maxAtingidos: 6, maxNivel: 7,
+            dano: 30, velocidade: 430, raio: 6, intervalo: 0.5,
+            projeteis: 1, espalhamento: 0, tipoProjetil: 'sombras', cor: '#cc66ff',
+            perfurante: true, maxAtingidos: 4, maxNivel: 7,
             evolucao: { nivel: 7, novaArma: 'abismo', nome: 'Abismo' }
         }
     },
@@ -652,9 +655,9 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Abismo',
         desc: 'Enxame de sombras que devora tudo no caminho',
         config: {
-            dano: 85, velocidade: 650, raio: 7, intervalo: 0.35,
-            projeteis: 3, espalhamento: 0.15, tipoProjetil: 'sombras', cor: '#8800cc',
-            perfurante: true, maxAtingidos: 12, maxNivel: 10
+            dano: 62, velocidade: 460, raio: 7, intervalo: 0.6,
+            projeteis: 2, espalhamento: 0.15, tipoProjetil: 'sombras', cor: '#8800cc',
+            perfurante: true, maxAtingidos: 7, maxNivel: 10
         }
     },
 
@@ -786,8 +789,8 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Tempestade ∞',
         desc: 'OLHO DA TEMPESTADE: Raios caem continuamente em área enorme, encadeiam 12 vezes, congelam inimigos',
         config: {
-            dano: 70, velocidade: 950, raio: 10, intervalo: 0.25,
-            projeteis: 14, espalhamento: 0.4, tipoProjetil: 'raio', cor: '#00ffff',
+            dano: 48, velocidade: 950, raio: 10, intervalo: 0.4,
+            projeteis: 10, espalhamento: 0.4, tipoProjetil: 'raio', cor: '#00ffff',
             maxNivel: 1,
             uniao: true, armaBase: 'raio', passivoRequerido: 'tomoAntigo'
         }
@@ -819,9 +822,9 @@ var ARMAS_DISPONIVEIS = {
         nome: 'Abismo ∞',
         desc: 'VÓRTICE NEGRO: Enxame de sombras que suga inimigos, rouba vida, explode ao matar',
         config: {
-            dano: 120, velocidade: 700, raio: 12, intervalo: 0.3,
-            projeteis: 5, espalhamento: 0.2, tipoProjetil: 'sombras', cor: '#cc00ff',
-            perfurante: true, maxAtingidos: 20, maxNivel: 1,
+            dano: 95, velocidade: 500, raio: 12, intervalo: 0.55,
+            projeteis: 3, espalhamento: 0.2, tipoProjetil: 'sombras', cor: '#cc00ff',
+            perfurante: true, maxAtingidos: 10, maxNivel: 1,
             uniao: true, armaBase: 'sombras', passivoRequerido: 'imaAlma'
         }
     },
@@ -891,7 +894,7 @@ var ARMAS_DISPONIVEIS = {
         raio:                 'Rajadas em leque que deixam os inimigos lentos',
         cadeiaRaio:           'Raios que saltam para até 3 inimigos próximos e deixam todos lentos',
         tempestade:           '10 raios em leque, cada um salta para até 5 inimigos',
-        tempestadeUniao:      'OLHO DA TEMPESTADE: 14 raios que saltam para até 8 inimigos e deixam todos lentos',
+        tempestadeUniao:      'OLHO DA TEMPESTADE: 10 raios que saltam para até 8 inimigos e deixam todos lentos',
         veneno:               'Esfera tóxica que explode em área e envenena (dano por 3 s)',
         praga:                '2 esferas tóxicas maiores: área maior e veneno mais forte',
         apocalipseVerde:      '3 nuvens gigantes que envenenam e deixam os inimigos lentos',
@@ -899,10 +902,12 @@ var ARMAS_DISPONIVEIS = {
         jubilo:               '6 projéteis sagrados que perseguem os inimigos',
         ascensao:             '9 feixes divinos que atravessam até 10 inimigos',
         ascensaoUniao:        'LUZ DIVINA: 12 feixes que atravessam até 15 inimigos',
-        sombras:              'Tiro rápido que persegue inimigos e atravessa até 4',
-        sombrasVivas:         '2 lâminas que perseguem os inimigos e atravessam até 6',
-        abismo:               '3 sombras que perseguem e atravessam até 12 inimigos',
-        abismoUniao:          'VÓRTICE NEGRO: 5 sombras que perseguem, atravessam 20 inimigos e explodem ao acertar',
+        sombras:              'Lâmina lenta que persegue inimigos e atravessa até 3',
+        sombrasVivas:         'Lâmina mais forte que persegue os inimigos e atravessa até 4',
+        abismo:               '2 sombras que perseguem e atravessam até 7 inimigos',
+        corteDuplo:           'Corta os dois lados de uma vez, com mais alcance',
+        corteUniao:           'CEIFA CARMESIM: corta os dois lados num arco enorme e cura um pouco a cada golpe',
+        abismoUniao:          'VÓRTICE NEGRO: 3 sombras que perseguem, atravessam 10 inimigos e explodem ao acertar',
         trovao:               'Onda de choque em arco que atravessa e abala os inimigos',
         sismico:              'Ondas de choque maiores que atravessam e deixam os inimigos lentos',
         cataclismo:           'Três ondas de choque em leque que atravessam e deixam os inimigos lentos',
@@ -938,6 +943,76 @@ ARMAS_DISPONIVEIS.aura = {
     nome: 'Aura Ardente',
     desc: 'Círculo de fogo em volta de você que queima os inimigos próximos',
     config: { dano: 9, velocidade: 0, raio: 75, intervalo: 0.6, projeteis: 1, cor: '#ff7a2a', aura: true, maxNivel: 6 }
+};
+
+// Corte Largo (arma inicial do Aldric): golpe de espada horizontal que atravessa todos os inimigos e alterna os lados.
+// Com 2 ou mais "projéteis" ele corta os dois lados de uma vez. A união (Ceifa Carmesim) cura um pouco ao acertar.
+ARMAS_DISPONIVEIS.corte = {
+    nome: 'Corte Largo',
+    desc: 'Golpe de espada horizontal que atravessa todos os inimigos, alternando os lados',
+    config: {
+        dano: 24, velocidade: 0, raio: 80, intervalo: 1.3, projeteis: 1, cor: '#dfefff', corte: true, maxNivel: 5,
+        evolucao: { nivel: 5, novaArma: 'corteDuplo', nome: 'Golpe Duplo' },
+        passivoEvolucao: 'coracaoFerro'
+    }
+};
+ARMAS_DISPONIVEIS.corteDuplo = {
+    nome: 'Golpe Duplo',
+    desc: 'Corta os dois lados de uma vez, com mais alcance',
+    config: { dano: 50, velocidade: 0, raio: 100, intervalo: 1.15, projeteis: 2, cor: '#bfe0ff', corte: true, maxNivel: 7 }
+};
+ARMAS_DISPONIVEIS.corteUniao = {
+    nome: 'Ceifa Carmesim',
+    desc: 'CEIFA CARMESIM: corta os dois lados num arco enorme e cura 3 de vida a cada golpe que acerta',
+    config: {
+        dano: 85, velocidade: 0, raio: 125, intervalo: 0.95, projeteis: 2, cor: '#ff5a6e', corte: true, cura: 3,
+        maxNivel: 1, uniao: true, armaBase: 'corte', passivoRequerido: 'coracaoFerro'
+    }
+};
+
+// Atualiza o Corte Largo: a cada 'intervalo' faz um golpe (lado da frente primeiro, depois alterna)
+Arma.prototype._atualizarCorte = function(dt, inimigos, som, callbacks) {
+    var j = this.jogador, cfg = this.config;
+    this._golpes = (this._golpes || []).filter(function(g) { g.t -= dt; return g.t > 0; });
+    this._curaT = Math.max(0, (this._curaT || 0) - dt);
+    this.tempoUltimoTiro += dt;
+    var intervalo = Math.max(0.3, this.intervaloBase / j.velAtaqueMult);
+    if (this.tempoUltimoTiro < intervalo) return;
+    this.tempoUltimoTiro = 0;
+    var dois = this.projeteisBase >= 2 || j.projeteisExtra >= 2; // a 1ª melhoria de projétil da loja não dobra o golpe
+    // direção: onde o joystick aponta; parado, usa a última direção (começa para a direita)
+    var dx0 = j.ultimaDirX || 0, dy0 = j.ultimaDirY || 0;
+    if (!dx0 && !dy0) { dx0 = 1; dy0 = 0; }
+    var ang0 = Math.atan2(dy0, dx0);
+    var angs = dois ? [ang0, ang0 + Math.PI] : [ang0];
+    var R = Math.min(this.raioBase * (0.8 + 0.3 * j.areaMult), 230) * 0.9 + 30, meia = 0.95;
+    var dano = this.danoBase * j.danoMult, acertou = false, hash = inimigos.spatialHash;
+    for (var s = 0; s < angs.length; s++) {
+        var ang = angs[s];
+        var g = { ang: ang, R: R, meia: meia, t: 0.2, tmax: 0.2, fagulhas: [], acertos: 0 };
+        this._golpes.push(g);
+        var cand = hash.obterProximos(j.x, j.y, R + 70);
+        for (var k = 0; k < cand.length; k++) {
+            var e = cand[k];
+            if (!e.ativo) continue;
+            var ex = e.x - j.x, ey = e.y - j.y, d = Math.sqrt(ex * ex + ey * ey);
+            if (d > R + e.raio) continue;
+            if (d > 36) {
+                var da = Math.atan2(ey, ex) - ang;
+                da = Math.atan2(Math.sin(da), Math.cos(da));
+                if (Math.abs(da) > meia + e.raio / Math.max(d, 1)) continue;
+            }
+            acertou = true; g.acertos++;
+            if (g.fagulhas.length < 10) g.fagulhas.push({ x: e.x, y: e.y, a: Math.random() * 6.28 });
+            var morto = e.receberDano(dano);
+            if (callbacks && callbacks.aoDanificarInimigo) callbacks.aoDanificarInimigo(e, dano, false);
+            if (morto && callbacks && callbacks.aoMatarInimigo) callbacks.aoMatarInimigo(e, som);
+        }
+    }
+    if (acertou && cfg.cura && this._curaT <= 0) { // cura limitada a uma vez por segundo
+        this._curaT = 1;
+        j.vida = Math.min(j.vidaMax, j.vida + cfg.cura);
+    }
 };
 
 // Atualiza as armas de área: dano contínuo (cada inimigo só leva um golpe a cada 'intervalo')
@@ -979,7 +1054,36 @@ Arma.prototype._atualizarArea = function(dt, inimigos, som, callbacks) {
 };
 
 Arma.prototype.desenharEfeito = function(ctx) {
-    if (!this._pontos || !(this.config.orbita || this.config.aura)) return;
+    if (this.config.corte) {
+        // lâmina em crescente: uma curva só, cauda fina e ponta mais larga, branca com borda azul (estilo Vampire Survivors)
+        var j = this.jogador, gs = this._golpes || [];
+        ctx.save();
+        for (var gi = 0; gi < gs.length; gi++) {
+            var g = gs[gi], f = Math.max(0, g.t / g.tmax), p = 1 - f;
+            var q = Math.min(1, p / 0.6);
+            q = Math.round((1 - Math.pow(1 - q, 2)) * 6) / 6;   // avança em passos, como animação de pixel art
+            var a0 = g.ang - g.meia, a1 = a0 + 2 * g.meia * q;
+            var cauda = Math.max(a0, a1 - 1.5), N = 14;
+            var W = g.R * 0.26;                                   // largura máxima da lâmina
+            var pts = [], inn = [];
+            for (var k = 0; k <= N; k++) {
+                var u = k / N, an = cauda + (a1 - cauda) * u;
+                var w = W * Math.pow(u, 1.3) * (1 - 0.25 * Math.pow(u, 8)); // fina na cauda, larga perto da ponta, afina no fim
+                pts.push([j.x + Math.cos(an) * g.R, j.y + Math.sin(an) * g.R]);
+                inn.push([j.x + Math.cos(an) * (g.R - w), j.y + Math.sin(an) * (g.R - w)]);
+            }
+            ctx.globalAlpha = Math.min(1, 1.4 * f);
+            ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+            for (var k2 = 1; k2 <= N; k2++) ctx.lineTo(pts[k2][0], pts[k2][1]);
+            for (var k3 = N; k3 >= 0; k3--) ctx.lineTo(inn[k3][0], inn[k3][1]);
+            ctx.closePath();
+            ctx.fillStyle = '#f4fbff'; ctx.fill();
+            ctx.lineJoin = 'round'; ctx.strokeStyle = '#6ec1ff'; ctx.lineWidth = 2; ctx.stroke();
+        }
+        ctx.restore();
+        return;
+    }
+        if (!this._pontos || !(this.config.orbita || this.config.aura)) return;
     ctx.save();
     for (var i = 0; i < this._pontos.length; i++) {
         var p = this._pontos[i];
@@ -998,7 +1102,7 @@ Arma.prototype.desenharEfeito = function(ctx) {
 };
 
 // Armas iniciais disponíveis no nível 1
-var ARMAS_INICIAIS = ['basica'];
+var ARMAS_INICIAIS = ['corte'];
 
 // Armas que podem ser desbloqueadas via upgrade
 var ARMAS_DESBLOQUEAVEIS = [

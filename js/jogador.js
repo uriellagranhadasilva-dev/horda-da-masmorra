@@ -100,7 +100,7 @@ var Jogador = (function() {
         if (this.invencivelAte > 0) return false;
 
         this.vida -= qtd;
-        this.invencivelAte = contato ? 450 : 800;
+        this.invencivelAte = contato ? 250 : 800;
         // Vibração curta no celular ao levar dano (no máximo a cada 0,3 s)
         var agoraVib = Date.now();
         if (navigator.vibrate && agoraVib - (this._ultimaVibracao || 0) > 300) {
@@ -128,7 +128,7 @@ var Jogador = (function() {
             this.nivel++;
             this.xpProximo = Math.floor(this.xpProximo * 1.45);
             this.vidaMax += 12;
-            this.vida = this.vidaMax;
+            this.vida += 12; // subir de nível não cura: só aumenta a vida máxima
             subiu = true;
         }
         return subiu;

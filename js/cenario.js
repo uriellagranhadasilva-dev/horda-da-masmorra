@@ -87,8 +87,98 @@ var CENARIO = (function() {
         return c;
     }
 
+    // ---- Fontes de cura e barris explosivos (raros, ajudam o jogador; lugar fixo por sorteio, como os perigos) ----
+    var objCache = new Map(), usados = new Map();
+    function objetos(bx, by) {
+        var chave = (bx + 5000) * 20011 + (by + 5000);
+        var l = objCache.get(chave);
+        if (l) return l;
+        if (objCache.size > 600) objCache.clear();
+        l = [];
+        var r = rnd(h2(bx - 300, by + 300)), u = r();
+        var tipo = u < 0.03 ? 'fonte' : (u < 0.31 ? 'barril' : null);
+        if (tipo) {
+            var x = bx * TAMB + 60 + r() * (TAMB - 120), y = by * TAMB + 60 + r() * (TAMB - 120);
+            if (!(Math.abs(x - E.ox) < 500 && Math.abs(y - E.oy) < 500)) l.push({ tipo: tipo, x: x, y: y, id: chave * 4 + (tipo === 'fonte' ? 1 : 2) });
+        }
+        objCache.set(chave, l);
+        return l;
+    }
+    function desenharObjeto(ctx, o) {
+        var usado = usados.has(o.id) && (o.tipo === 'barril' || E.t < usados.get(o.id));
+        if (o.tipo === 'barril') {
+            if (usado) return;
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 18, 17, 6, 0, 0, 6.2832); ctx.fill();
+            ctx.fillStyle = '#1a0f2a'; ctx.fillRect(o.x - 15, o.y - 20, 30, 38);
+            ctx.fillStyle = '#8a5a2b'; ctx.fillRect(o.x - 13, o.y - 18, 26, 34);
+            ctx.fillStyle = '#b07a3e'; ctx.fillRect(o.x - 13, o.y - 18, 8, 34);
+            ctx.fillStyle = '#e04050'; ctx.fillRect(o.x - 13, o.y - 10, 26, 5); ctx.fillRect(o.x - 13, o.y + 6, 26, 5);
+            ctx.fillStyle = '#ffd93d'; ctx.fillRect(o.x - 3, o.y - 6, 6, 8);
+        } else {
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 20, 30, 8, 0, 0, 6.2832); ctx.fill();
+            ctx.fillStyle = '#1a0f2a'; ctx.fillRect(o.x - 28, o.y - 6, 56, 28);
+            ctx.fillStyle = '#9a93b0'; ctx.fillRect(o.x - 26, o.y - 4, 52, 24);
+            ctx.fillStyle = '#c9c4d8'; ctx.fillRect(o.x - 26, o.y - 4, 52, 6);
+            ctx.fillStyle = usado ? '#4a4660' : '#3a9bd5'; ctx.fillRect(o.x - 21, o.y + 2, 42, 12);
+            if (!usado) {
+                ctx.fillStyle = '#7fd4ff'; ctx.fillRect(o.x - 6, o.y - 18, 12, 18); ctx.fillRect(o.x - 3, o.y - 24, 6, 8);
+                var br = Math.floor(E.t * 3) % 3; ctx.fillStyle = '#ffffff'; ctx.fillRect(o.x - 14 + br * 12, o.y - 2 + (br % 2) * 4, 4, 4);
+            }
+        }
+    }
+    function desenharObjetos(ctx, camera, cw, ch) {
+        if (E.idx < 0) return;
+        var b0x = Math.floor((camera.x - 60) / TAMB), b1x = Math.floor((camera.x + cw + 60) / TAMB);
+        var b0y = Math.floor((camera.y - 60) / TAMB), b1y = Math.floor((camera.y + ch + 60) / TAMB);
+        for (var by = b0y; by <= b1y; by++) for (var bx = b0x; bx <= b1x; bx++) {
+            var l = objetos(bx, by);
+            for (var i = 0; i < l.length; i++) desenharObjeto(ctx, l[i]);
+        }
+    }
+    function usarObjetos(jogo) {
+        var jog = jogo.jogador, mundo = jogo.mundo;
+        var bx0 = Math.floor((jog.x - 40) / TAMB), bx1 = Math.floor((jog.x + 40) / TAMB);
+        var by0 = Math.floor((jog.y - 40) / TAMB), by1 = Math.floor((jog.y + 40) / TAMB);
+        for (var by = by0; by <= by1; by++) for (var bx = bx0; bx <= bx1; bx++) {
+            var l = objetos(bx, by);
+            for (var i = 0; i < l.length; i++) {
+                var o = l[i];
+                if (Math.hypot(jog.x - o.x, jog.y - o.y) > (o.tipo === 'fonte' ? 42 : 30)) continue;
+                if (o.tipo === 'fonte') {
+                    if (usados.has(o.id) && E.t < usados.get(o.id)) continue;
+                    if (jog.vida >= jog.vidaMax) continue; // só gasta a fonte quem precisa
+                    usados.set(o.id, E.t + 240); // seca por 4 minutos
+                    var cura = Math.ceil(jog.vidaMax * 0.12);
+                    jog.vida = Math.min(jog.vidaMax, jog.vida + cura);
+                    if (mundo) mundo.adicionarParticula(jog.x, jog.y - 20, 'cura', '+' + cura);
+                } else {
+                    if (usados.has(o.id)) continue;
+                    usados.set(o.id, 1e9);
+                    explodirBarril(jogo, o);
+                }
+            }
+        }
+    }
+    function explodirBarril(jogo, o) {
+        var jog = jogo.jogador, mundo = jogo.mundo, raio = 170;
+        if (mundo) {
+            mundo.screenShake(6, 0.25);
+            mundo.adicionarEfeito({ tipo: 'anel', x: o.x, y: o.y, r: raio, cor: '#ff8844' });
+            mundo.adicionarEfeito({ tipo: 'anel', x: o.x, y: o.y, r: raio * 0.55, cor: '#ffd34d' });
+        }
+        var dano = (80 + (jog.tempoSobrevivido || 0) * 0.3) * (jog.danoMult || 1), lista = jogo.inimigos.inimigos;
+        for (var i = 0; i < lista.length; i++) {
+            var e = lista[i];
+            if (!e.ativo || Math.hypot(e.x - o.x, e.y - o.y) > raio + e.raio) continue;
+            var d = e.ehChefe ? dano * 0.4 : dano;
+            var morto = e.receberDano(d);
+            if (mundo) mundo.adicionarParticula(e.x, e.y - e.raio - 5, 'critico', Math.round(d));
+            if (morto && jogo.callbacksUI && jogo.callbacksUI.aoMatarInimigo) jogo.callbacksUI.aoMatarInimigo(e, jogo.som);
+        }
+    }
+
     function desenharChao(ctx, camera, cw, ch) {
-        // tinta do bioma por cima do chão
+        desenharObjetos(ctx, camera, cw, ch);        // tinta do bioma por cima do chão
         if (E.alfa > 0.002) {
             ctx.save(); ctx.globalAlpha = E.alfa; ctx.fillStyle = E.cor;
             ctx.fillRect(camera.x, camera.y, cw, ch); ctx.restore();
@@ -119,7 +209,7 @@ var CENARIO = (function() {
         if (E.jog !== jog) { // partida nova ou retomada: recomeça sem aviso
             E.jog = jog; E.t = jogo.inimigos.tempoDecorrido || 0; E.ox = jog.x; E.oy = jog.y;
             E.idx = idx; E.cor = BIOMAS[idx].cor; E.alfa = BIOMAS[idx].alfa;
-            perigosCache.clear();
+            perigosCache.clear(); objCache.clear(); usados.clear();
         }
         E.t += dt;
         if (idx !== E.idx) {
@@ -134,6 +224,8 @@ var CENARIO = (function() {
         if (E.cor !== alvo.cor) { E.alfa -= dt * 0.15; if (E.alfa <= 0) { E.alfa = 0; E.cor = alvo.cor; } }
         else if (E.alfa < alvo.alfa) E.alfa = Math.min(alvo.alfa, E.alfa + dt * 0.15);
         else if (E.alfa > alvo.alfa) E.alfa = Math.max(alvo.alfa, E.alfa - dt * 0.15);
+
+        usarObjetos(jogo);
 
         // dano dos perigos (a invencibilidade curta do herói já limita a um golpe por 0,8 s)
         if (E.t < 15 || jog.invencivelAte > 0) return;
@@ -154,5 +246,5 @@ var CENARIO = (function() {
         }
     }
 
-    return { atualizar: atualizar, desenharChao: desenharChao, decorar: decorar, BIOMAS: BIOMAS, _E: E, _perigos: perigos };
+    return { atualizar: atualizar, desenharChao: desenharChao, decorar: decorar, BIOMAS: BIOMAS, _E: E, _perigos: perigos, _objetos: objetos, _usados: usados };
 })();

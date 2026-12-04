@@ -477,14 +477,14 @@ var Jogo = (function() {
     Jogo.prototype.lerModo = function() {
         try {
             var m = JSON.parse(localStorage.getItem('masmorra_modo'));
-            if (m && m.dif >= 0 && m.dif <= 2) return { dif: m.dif | 0, curta: false }; // opção de duração removida (sempre 12 min)
+            if (m && m.dif >= 1 && m.dif <= 2) return { dif: m.dif | 0, curta: false }; // opção de duração removida (sempre 12 min); modo Normal removido (0 vira Difícil)
         } catch (e) {}
-        return { dif: 0, curta: false };
+        return { dif: 1, curta: false };
     };
 
     Jogo.prototype.trocarModo = function(campo) {
         var m = this.lerModo();
-        if (campo === 'dif') m.dif = (m.dif + 1) % 3; else m.curta = !m.curta;
+        if (campo === 'dif') m.dif = (m.dif === 1) ? 2 : 1; else m.curta = !m.curta;
         try { localStorage.setItem('masmorra_modo', JSON.stringify(m)); } catch (e) {}
         this.atualizarBotoesModo();
     };
@@ -745,7 +745,7 @@ var Jogo = (function() {
         });
 
         // 2. Novas armas desbloqueáveis
-        var armasDesbloqueaveis = ['fogo', 'raio', 'veneno', 'sagrado', 'sombras', 'trovao', 'vento', 'flecha', 'orbita', 'aura'];
+        var armasDesbloqueaveis = ['fogo', 'raio', 'veneno', 'sagrado', 'sombras', 'trovao', 'vento', 'flecha', 'orbita', 'aura', 'corte', 'basica'];
         armasDesbloqueaveis.forEach(function(id) {
             var def = ARMAS_DISPONIVEIS[id];
             if (def && !self.armas.some(function(a) { return a.id === id || (a.evolucao && a.evolucao.novaArma === id); })) {
@@ -797,7 +797,7 @@ var Jogo = (function() {
         this.armas.forEach(function(arma) {
             if (arma.nivel >= arma.maxNivel && arma.config.passivoEvolucao) {
                 var passivoId = arma.config.passivoEvolucao;
-                var temPassivo = self.jogador.temPassivo(passivoId);
+                var temPassivo = self.jogador.temPassivo(passivoId) && self.jogador.getNivelPassivo(passivoId) >= 3; // união só com o passivo no nível 3 ou mais
                 var uniaoId = arma.id + 'Uniao'; // ex: basicaUniao -> laminaVazioUniao
 
                 // Verificar se a união existe nas armas disponíveis
@@ -832,7 +832,7 @@ var Jogo = (function() {
                     opcoes.push({
                         id: 'dica_uniao_ativa_' + arma.id,
                         nome: '🔒 ' + uniaoDef.nome,
-                        desc: 'Requer: ' + arma.nome + ' (Nv.' + arma.maxNivel + ') + ' + PASSIVOS_DISPONIVEIS[passivoId].nome + ' (qualquer nível)',
+                        desc: 'Requer: ' + arma.nome + ' (Nv.' + arma.maxNivel + ') + ' + PASSIVOS_DISPONIVEIS[passivoId].nome + ' (Nv.3 ou mais)',
                         tipo: 'dica_uniao_bloqueada',
                         armaId: arma.id,
                         passivoId: passivoId,
@@ -1023,6 +1023,11 @@ var Jogo = (function() {
     Jogo.prototype.aoMatarInimigo = function(inimigo, som) {
         this.jogador.inimigosMortos++;
         var subiu = false;
+        // Estouro da morte: faíscas em todas as direções + anel branco curto
+        if (this.mundo && this.mundo.faiscar) {
+            this.mundo.faiscar(inimigo.x, inimigo.y, undefined, inimigo.ehChefe ? 24 : 9, '#ffffff', inimigo.ehChefe ? 260 : 170, 3);
+            if (!inimigo.ehChefe && this.mundo.adicionarEfeito) this.mundo.adicionarEfeito({ tipo: 'anel', x: inimigo.x, y: inimigo.y, r: inimigo.raio * 1.4, cor: '#ffffff' });
+        }
         // Economia (a loja inteira custa ~65 mil): chefes valem 15% da tabela; inimigos comuns 40%, com
         // arredondamento sorteado (um morcego dá 0 ou 1; um orc dá ~2), assim inimigos mais fortes pagam mais.
         var fatorOuro = inimigo.ehChefe ? 0.12 : 0.22; // (era 0.15/0.28; reduzido junto com a alta de preços da loja)
@@ -1076,7 +1081,11 @@ var Jogo = (function() {
         var chanceItem = 0.05; // 5% base
         if (ehElite) chanceItem = 0.25; // 25% para elites
         if (inimigo.ehChefe) chanceItem = 0.5; // 50% para chefes
-        if (Math.random() < chanceItem) {
+        // Pão garantido: com a vida abaixo de 60% e 90 s sem pão, cada morte tem 8% de soltar um (cura sem facilitar)
+        var jog = this.jogador;
+        if (jog && jog.vida < jog.vidaMax * 0.5 && (jog.tempoSobrevivido - (this._ultimoPao || 0)) >= 90 && Math.random() < 0.05) {
+            this._spawnarItemChao(inimigo.x, inimigo.y, 'pao');
+        } else if (Math.random() < chanceItem) {
             this._spawnarItemChao(inimigo.x, inimigo.y);
         }
 
@@ -1094,6 +1103,12 @@ var Jogo = (function() {
     Jogo.prototype.aoDanificarInimigo = function(inimigo, dano, critico) {
         // Etapa 12: Adicionar ao sistema de dano agrupado (0.2s por inimigo)
         this._adicionarDanoAgrupado(inimigo, dano, critico);
+
+        // Faíscas de acerto saindo na direção do recuo (mais e douradas no crítico)
+        if (this.mundo && this.mundo.faiscar) {
+            var fang = (inimigo._kx || inimigo._ky) ? Math.atan2(inimigo._ky, inimigo._kx) : undefined;
+            this.mundo.faiscar(inimigo.x, inimigo.y - inimigo.raio * 0.3, fang, critico ? 7 : 3, critico ? '#ffd84a' : '#ffffff', critico ? 190 : 140, critico ? 4 : 3);
+        }
 
         if (this.mundo && critico) {
             this.mundo.screenShake(3, 0.1);
@@ -1615,7 +1630,7 @@ var Jogo = (function() {
         // 3. Evolução automática se arma no max + passivo par
         this.armas.forEach(function(arma) {
             if (arma.nivel >= arma.maxNivel && arma.config && arma.config.passivoEvolucao) {
-                var temPassivo = jogador.temPassivo(arma.config.passivoEvolucao);
+                var temPassivo = jogador.temPassivo(arma.config.passivoEvolucao) && jogador.getNivelPassivo(arma.config.passivoEvolucao) >= 3;
                 if (temPassivo) {
                     // Verificar se união existe e não foi feita
                     var uniaoId = arma.id + 'Uniao';
@@ -1740,15 +1755,16 @@ var Jogo = (function() {
         var tipos = ['pao', 'ima', 'bomba', 'relogio'];
         var tipo = forcarTipo || tipos[Math.floor(Math.random() * tipos.length)];
 
-        // Raridade: Pão 40%, Ímã 25%, Bomba 20%, Relógio 15%
+        // Raridade: Pão 40%, Ímã 28%, Bomba 10%, Relógio 22%
         if (!forcarTipo) {
             var r = Math.random();
             if (r < 0.4) tipo = 'pao';
-            else if (r < 0.65) tipo = 'ima';
-            else if (r < 0.85) tipo = 'bomba';
+            else if (r < 0.68) tipo = 'ima';
+            else if (r < 0.78) tipo = 'bomba';
             else tipo = 'relogio';
         }
 
+        if (tipo === 'pao' && this.jogador) this._ultimoPao = this.jogador.tempoSobrevivido;
         var item = new ItemChao(x, y, tipo);
         this.mundo.itensChao.push(item);
         this.itensChao.push(item);
@@ -1757,7 +1773,7 @@ var Jogo = (function() {
 
     // --- BOMBA DE CRISTAL ---
     Jogo.prototype._explodirBombaCristal = function(x, y, jogador) {
-        var raio = 240; // área limitada (antes 500 = tela inteira); o dano cresce um pouco com o tempo de partida
+        var raio = 300; // área limitada (antes 500 = tela inteira); comuns morrem, elites perdem 40% da vida e chefes 5% (como o Rosário do Vampire Survivors)
         var danoBase = (150 + this.jogador.tempoSobrevivido * 0.25) * this.jogador.danoMult;
 
         if (this.mundo) {
@@ -1778,7 +1794,8 @@ var Jogo = (function() {
                 var dist = Math.hypot(dx, dy);
 
                 if (dist < raio + inimigo.raio) {
-                    var danoNeste = inimigo.ehChefe ? danoBase * 0.5 : danoBase;
+                    var ehEl = inimigo.tipo && (inimigo.tipo === 'elite' || inimigo.tipo.indexOf('elite_') === 0);
+                    var danoNeste = inimigo.ehChefe ? inimigo.vidaMax * 0.05 : (ehEl ? inimigo.vidaMax * 0.4 : inimigo.vida + 1);
                     var morto = inimigo.receberDano(danoNeste);
                     if (this.mundo) {
                         this.mundo.adicionarParticula(inimigo.x, inimigo.y - inimigo.raio - 5, 'critico', Math.round(danoNeste));

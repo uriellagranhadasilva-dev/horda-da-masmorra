@@ -113,9 +113,61 @@
             ret(g, COR.k, 1, 3, 10, 5); ret(g, COR.k, 0, 5, 3, 4); ret(g, COR.k, 9, 5, 3, 4);
             ret(g, COR.o, 3, 4, 1, 3); ret(g, COR.o, 2, 5, 3, 1);
             ret(g, COR.r, 8, 4, 1, 1); ret(g, COR.c, 9, 5, 1, 1); ret(g, COR.y, 7, 5, 1, 1);
-        })
+        }),
+        bota: forma(function(g) {
+            ret(g, COR.r, 3, 2, 4, 6); ret(g, COR.r, 3, 7, 8, 3); ret(g, COR.w, 3, 9, 8, 1); ret(g, COR.p, 4, 3, 1, 3);
+        }),
+        espada: forma(function(g) {
+            for (var i = 0; i < 8; i++) { ret(g, COR.c, 8 - i, 1 + i, 2, 2); }
+            ret(g, COR.w, 8, 1, 1, 1); ret(g, COR.g, 1, 6, 5, 1); ret(g, COR.g, 3, 4, 1, 5); ret(g, COR.y, 1, 9, 2, 2);
+        }),
+        alvo: forma(function(g) {
+            for (var y = 0; y < 12; y++) for (var x = 0; x < 12; x++) {
+                var d = Math.hypot(x - 5.5, y - 5.5);
+                if (d <= 5.4) { g.fillStyle = (d > 4.2 || (d > 1.8 && d <= 3)) ? COR.r : COR.w; g.fillRect(x, y, 1, 1); }
+                if (d <= 1.4) { g.fillStyle = COR.r; g.fillRect(x, y, 1, 1); }
+            }
+        }),
+        anel: forma(function(g) {
+            for (var y = 0; y < 12; y++) for (var x = 0; x < 12; x++) {
+                var d = Math.hypot(x - 5.5, y - 7), dd = Math.hypot(x - 5.5, y - 7);
+                if (dd <= 4.2 && dd > 2.4) { g.fillStyle = COR.y; g.fillRect(x, y, 1, 1); }
+            }
+            ret(g, COR.c, 4, 1, 4, 3); ret(g, COR.w, 5, 1, 1, 1);
+        }),
+        lupa: lupa(''),
+        ima: forma(function(g) {
+            ret(g, COR.r, 1, 2, 3, 6); ret(g, COR.r, 8, 2, 3, 6); ret(g, COR.r, 1, 7, 10, 3); ret(g, COR.k, 1, 2, 3, 2); ret(g, COR.k, 8, 2, 3, 2); ret(g, COR.o, 4, 2, 4, 5);
+        }),
+        trevo: forma(function(g) {
+            ret(g, COR.G, 2, 1, 4, 4); ret(g, COR.G, 6, 1, 4, 4); ret(g, COR.G, 2, 5, 4, 4); ret(g, COR.G, 6, 5, 4, 4); ret(g, COR.g, 5, 8, 2, 3); ret(g, COR.o, 5, 4, 2, 2);
+        }),
+        caveira: forma(function(g) {
+            ret(g, COR.w, 2, 1, 8, 6); ret(g, COR.w, 3, 7, 6, 3); ret(g, COR.o, 3, 3, 2, 2); ret(g, COR.o, 7, 3, 2, 2); ret(g, COR.o, 5, 6, 2, 1); ret(g, COR.o, 4, 8, 1, 2); ret(g, COR.o, 7, 8, 1, 2);
+        }),
+        estrela: forma(function(g) {
+            ret(g, COR.y, 5, 0, 2, 12); ret(g, COR.y, 0, 5, 12, 2); ret(g, COR.y, 3, 3, 6, 6); ret(g, COR.w, 5, 5, 2, 2);
+        }),
+        frasco: forma(function(g) {
+            ret(g, COR.k, 4, 0, 4, 3); ret(g, COR.G, 2, 6, 8, 5); ret(g, COR.G, 3, 3, 6, 3); ret(g, COR.w, 3, 7, 1, 2);
+        }),
+        chave: forma(function(g) {
+            ret(g, COR.y, 1, 1, 5, 5); ret(g, COR.o, 3, 3, 1, 1); ret(g, COR.y, 5, 5, 2, 2); ret(g, COR.y, 7, 7, 2, 2); ret(g, COR.y, 9, 9, 2, 2); ret(g, COR.g, 8, 6, 2, 1);
+        }),
+        pao: forma(function(g) {
+            ret(g, COR.g, 1, 4, 10, 6); ret(g, COR.y, 2, 3, 8, 4); ret(g, COR.w, 3, 4, 2, 1); ret(g, COR.g, 4, 6, 1, 3); ret(g, COR.g, 7, 6, 1, 3);
+        }),
+        raio: forma(function(g) {
+            ret(g, COR.y, 6, 0, 3, 3); ret(g, COR.y, 4, 3, 4, 3); ret(g, COR.y, 3, 6, 5, 2); ret(g, COR.y, 5, 8, 3, 2); ret(g, COR.y, 4, 10, 2, 2); ret(g, COR.w, 6, 1, 1, 2);
+        }),
+        coracaoVerde: mapa([
+            '............', '..ooo..ooo..', '.oGGGooGGGo.', '.oGwGGGGGGo.', '.oGGGGGGGGo.', '.oGGGGGGGGo.',
+            '..oGGGGGGo..', '...oGGGGo...', '....oGGo....', '.....oo.....', '............', '............'
+        ])
     };
     for (var nn in NOVOS) ICONES[nn] = NOVOS[nn];
+    // ICO('moeda') devolve o HTML de um ícone de pixel; nomes desconhecidos (emoji) voltam como texto.
+    window.ICO = function(n) { return ICONES[n] ? '<i class="pxi" style="background-image:var(--ico-' + n.replace(/([A-Z])/g, function(m) { return '-' + m.toLowerCase(); }) + ')"></i>' : n; };
     var raiz = document.documentElement.style;
     for (var nome in ICONES) {
         raiz.setProperty('--ico-' + nome.replace(/([A-Z])/g, function(m) { return '-' + m.toLowerCase(); }), ICONES[nome]);

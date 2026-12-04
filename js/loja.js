@@ -7,7 +7,7 @@ var Loja = (function() {
             nome: 'Aldric',
             classe: 'Cavaleiro',
             desc: 'Largo, elmo com pluma, escudo. Vida alta, velocidade média.',
-            armaInicial: 'basica',
+            armaInicial: 'corte',
             custo: 0,
             cor: '#4a90d9', // Azul-aço
             stats: { vida: 130, velocidade: 1.0, dano: 1.0, area: 1.0 }

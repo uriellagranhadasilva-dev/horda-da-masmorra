@@ -102,6 +102,7 @@ var Inimigo = (function() {
             var fatorMov = 1;
             if (this.tipo === 'arqueiro') fatorMov = dist > 300 ? 1 : (dist < 210 ? -0.7 : 0);
             else if (this.tipo === 'pulador' && this.estadoPulo) fatorMov = 0;
+            if (this._kx || this._ky) fatorMov *= 0.15; // atordoado pelo golpe: quase não anda enquanto é empurrado
             var velUsada = (!this.ehChefe && this.limiteVel && this.velocidade > this.limiteVel) ? this.limiteVel : this.velocidade;
             var vx = (dx / dist) * velUsada * fatorLento * fatorMov * dt;
             var vy = (dy / dist) * velUsada * fatorLento * fatorMov * dt;
@@ -118,6 +119,23 @@ var Inimigo = (function() {
                 this.y = novaY;
             }
         }
+
+        // Recuo do golpe (decai rápido), clarão e achatamento
+        this._jx = jogador.x; this._jy = jogador.y;
+        if (this._kx || this._ky) {
+            var nx = this.x + this._kx * dt, ny = this.y + this._ky * dt;
+            if (!this.atravessa) {
+                nx = Math.max(this.raio, Math.min(larguraMundo - this.raio, nx));
+                ny = Math.max(this.raio, Math.min(alturaMundo - this.raio, ny));
+            }
+            this.x = nx; this.y = ny;
+            var atr = Math.exp(-14 * dt);
+            this._kx *= atr; this._ky *= atr;
+            if (Math.abs(this._kx) + Math.abs(this._ky) < 25) { this._kx = 0; this._ky = 0; }
+        }
+        if (this._kres > 0) this._kres = Math.max(0, this._kres - dt * 1.2);
+        if (this._flash > 0) this._flash -= dt;
+        if (this._sq > 0) this._sq -= dt;
 
         // Proteção: posição não pode virar NaN
         if (!isFinite(this.x) || !isFinite(this.y)) {
@@ -530,7 +548,19 @@ var Inimigo = (function() {
         }
     };
 
-    Inimigo.prototype.receberDano = function(qtd) {
+    Inimigo.prototype.receberDano = function(qtd, ox, oy, forca) {
+        // Acerto: clarão branco curto + recuo (como no Vampire Survivors: o inimigo é empurrado para trás por ~0,15 s,
+        // e acertos seguidos empurram cada vez menos, para o inimigo não ficar preso no ar)
+        this._flash = this.ehChefe ? 0.06 : 0.09;
+        this._sq = 0.12;
+        if (ox === undefined || !isFinite(ox)) { ox = this._jx; oy = this._jy; }
+        if (ox !== undefined && isFinite(oy)) {
+            var kdx = this.x - ox, kdy = this.y - oy, kd = Math.hypot(kdx, kdy);
+            if (kd < 0.001) { kdx = 1; kdy = 0; kd = 1; }
+            var kv = 300 * (forca || 1) / (1 + (this._kres || 0)) * (this.ehChefe ? 0.1 : 1);
+            this._kx = kdx / kd * kv; this._ky = kdy / kd * kv;
+            this._kres = Math.min(3, (this._kres || 0) + 0.35);
+        }
         // Chefes têm limite de dano por segundo (um "balde" que enche com o tempo): evita que armas de área
         // gigantes derrubem um chefe em um instante
         if (this.ehChefe) {
@@ -613,7 +643,16 @@ var Inimigo = (function() {
             var som = _sombra(rx, ry, voando ? 0.2 : 0.36);
             var px = Math.round(this.x), py = Math.round(this.y);
             ctx.drawImage(som, px - som.width / 2, py + this.raio * (voando ? 1.0 : 0.78) - som.height / 2);
-            if (spr) spr.desenhar(ctx, Math.round(px - spr.largura / 2), Math.round(py - spr.altura / 2 - (this.alturaPulo || 0)), 1);
+            if (spr) {
+                var sx = Math.round(px - spr.largura / 2), sy = Math.round(py - spr.altura / 2 - (this.alturaPulo || 0));
+                if (this._sq > 0) {
+                    // achatamento rápido no acerto: mais largo e mais baixo (pés fixos no chão)
+                    var sqf = this._sq / 0.12, sw = Math.round(spr.largura * (1 + 0.18 * sqf)), sh = Math.round(spr.altura * (1 - 0.14 * sqf));
+                    sx = Math.round(px - sw / 2); sy = sy + spr.altura - sh;
+                    if (this._flash > 0 && spr.desenharBranco) spr.desenharBranco(ctx, sx, sy, sw, sh);
+                    else ctx.drawImage(spr.canvas, sx, sy, sw, sh);
+                } else spr.desenhar(ctx, sx, sy, 1);
+            }
             if (this.vida < this.vidaMax) {
                 var larg = this.raio * 2;
                 ctx.fillStyle = '#333';
@@ -654,7 +693,8 @@ var Inimigo = (function() {
             var escala = 1;
             var offsetX = -sprite.largura / 2 * escala;
             var offsetY = -sprite.altura / 2 * escala;
-            sprite.desenhar(ctx, offsetX, offsetY, escala);
+            if (this._flash > 0 && sprite.desenharBranco) sprite.desenharBranco(ctx, offsetX, offsetY, sprite.largura * escala, sprite.altura * escala);
+            else sprite.desenhar(ctx, offsetX, offsetY, escala);
         }
 
         // Barra de vida
@@ -833,7 +873,9 @@ var GerenciadorInimigos = (function() {
             // Limite máximo de inimigos ativos para performance (meta: 200)
             var inimigosAtivos = this.inimigos.length; // (mortos são removidos todo quadro em _limparMortos)
             var MAX_INIMIGOS = 200;
+            var rampa = Math.min(1, (this.tempoDecorrido || 0) / 480); // aumentos graduais: chegam ao máximo aos 8 min
             var qtd = Math.min(3 + Math.floor(this.dificuldade * 0.9), 17);
+            qtd = Math.round(qtd * (1 + 0.25 * rampa)); // até +25% de inimigos
             qtd = Math.min(qtd, Math.max(0, MAX_INIMIGOS - inimigosAtivos));
 
             for (var i = 0; i < qtd; i++) {
@@ -926,10 +968,8 @@ var GerenciadorInimigos = (function() {
     };
 
     GerenciadorInimigos.prototype._aplicarEscalonamentoDificuldade = function(inimigo, multTempo) {
-        if (this.dificuldade <= 1 && !multTempo) return;
-
-        var multVida = 1 + (this.dificuldade - 1) * 0.15;
-        var multDano = 1 + (this.dificuldade - 1) * 0.18;
+        var multVida = (1 + (this.dificuldade - 1) * 0.15) * (1 + 0.20 * Math.min(1, (this.tempoDecorrido || 0) / 480)); // até +20% de vida aos 8 min
+        var multDano = (1 + (this.dificuldade - 1) * 0.18) * (1 + (this.dificuldade >= 2 ? 0.45 : 0.30) * Math.min(1, (this.tempoDecorrido || 0) / 480)); // dano cresce aos poucos: +30% (Difícil) / +45% (Pesadelo) aos 8 min
         var multVel = 1 + (this.dificuldade - 1) * 0.035;
         var multXp = 1 + (this.dificuldade - 1) * 0.1;
         var multOuro = 1 + (this.dificuldade - 1) * 0.08;
@@ -1117,7 +1157,7 @@ var GerenciadorInimigos = (function() {
             if (dist < inimigo.raio + projetil.raio) {
                 var dano = projetil.dano;
                 var critico = projetil.critico;
-                var morto = inimigo.receberDano(dano);
+                var morto = inimigo.receberDano(dano, projetil.x - Math.cos(projetil.angulo || 0), projetil.y - Math.sin(projetil.angulo || 0));
 
                 if (callbacks && callbacks.aoDanificarInimigo) {
                     callbacks.aoDanificarInimigo(inimigo, dano, critico);

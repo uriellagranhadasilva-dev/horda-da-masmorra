@@ -397,6 +397,19 @@ var Mundo = (function() {
         this.particulas.push(new Particula(x, y, tipo, valor, inimigoId));
     };
 
+    // Faíscas de acerto: n quadradinhos saindo de (x,y) em leque na direção ang (ang indefinido = em todas as direções)
+    Mundo.prototype.faiscar = function(x, y, ang, n, cor, vel, tam) {
+        if (!this.faiscas) this.faiscas = [];
+        var fa = this.faiscas;
+        for (var i = 0; i < n; i++) {
+            if (fa.length >= 120) return;
+            var a = (ang === undefined || ang === null) ? Math.random() * Math.PI * 2 : ang + (Math.random() - 0.5) * 1.5;
+            var v = (vel || 150) * (0.5 + Math.random() * 0.7);
+            fa.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, dur: 0.18 + Math.random() * 0.16,
+                s: (tam || 3) + (Math.random() < 0.3 ? 1 : 0), cor: Math.random() < 0.55 ? (cor || '#ffffff') : '#ffe9a8' });
+        }
+    };
+
     // Efeito visual curto: { tipo: 'anel', x, y, r, cor } ou { tipo: 'raio', x, y, x2, y2, cor }
     Mundo.prototype.adicionarEfeito = function(ef) {
         if (this.efeitos.length >= 70) return; // limite para não pesar com muitos acertos
@@ -529,6 +542,18 @@ var Mundo = (function() {
                 this.particulas.splice(i, 1);
             }
         }
+        // Faíscas de acerto (quadradinhos que voam e somem rápido)
+        var fa = this.faiscas;
+        if (fa) {
+            var atr = Math.exp(-5 * dt);
+            for (var fi = fa.length - 1; fi >= 0; fi--) {
+                var f = fa[fi];
+                f.t += dt;
+                if (f.t >= f.dur) { fa[fi] = fa[fa.length - 1]; fa.pop(); continue; }
+                f.x += f.vx * dt; f.y += f.vy * dt;
+                f.vx *= atr; f.vy *= atr;
+            }
+        }
         // Efeitos visuais das armas
         for (var ie = this.efeitos.length - 1; ie >= 0; ie--) {
             this.efeitos[ie].t += dt;
@@ -642,6 +667,19 @@ var Mundo = (function() {
         }
         for (var it = 0; it < this.itensChao.length; it++) {
             this.itensChao[it].desenhar(ctx);
+        }
+
+        // Faíscas de acerto
+        if (this.faiscas && this.faiscas.length) {
+            for (var fj = 0; fj < this.faiscas.length; fj++) {
+                var g = this.faiscas[fj];
+                var rest = 1 - g.t / g.dur;
+                var tam = Math.max(1, Math.round(g.s * (0.4 + 0.6 * rest)));
+                ctx.globalAlpha = Math.min(1, rest * 1.6);
+                ctx.fillStyle = g.cor;
+                ctx.fillRect(Math.round(g.x - tam / 2), Math.round(g.y - tam / 2), tam, tam);
+            }
+            ctx.globalAlpha = 1;
         }
 
         // Partículas (números de dano, etc.)
@@ -866,7 +904,7 @@ var Mundo = (function() {
     // ============================================================
     var ItemChao = (function() {
         var TIPOS = {
-            pao: { nome: 'Pão', cor: '#d4a574', icone: '🍞', duracao: 20, efeito: 'cura', valor: 0.3 }, // Cura 30% vida
+            pao: { nome: 'Pão', cor: '#d4a574', icone: '🍞', duracao: 20, efeito: 'cura', valor: 0.2 }, // Cura 20% vida
             ima: { nome: 'Ímã', cor: '#ff4488', icone: '🧲', duracao: 20, efeito: 'atrair', valor: 1 }, // Puxa todos orbs
             bomba: { nome: 'Bomba', cor: '#ff8844', icone: '💣', duracao: 20, efeito: 'explodir', valor: 1 }, // Dano em área limitada
             relogio: { nome: 'Relógio', cor: '#ffdd00', icone: '⏰', duracao: 20, efeito: 'congelar', valor: 4 } // Congela 4s

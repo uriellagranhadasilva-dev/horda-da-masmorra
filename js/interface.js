@@ -402,7 +402,7 @@ var Interface = (function() {
         toast.className = 'toast-conquista';
         toast.style.cssText = 'background: linear-gradient(135deg, #1a1a2e, #16213e); border: 2px solid #ffd93d; border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; min-width: 280px; max-width: 360px; box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 15px rgba(255,217,61,0.3); animation: toastEntrada 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); color: #fff; font-family: inherit;';
         toast.innerHTML =
-            '<span class="toast-icone" style="font-size: 28px; filter: drop-shadow(0 0 8px #ffd93d);">' + conquista.icone + '</span>' +
+            '<span class="toast-icone" style="font-size: 28px; filter: drop-shadow(0 0 8px #ffd93d);">' + ICO(conquista.icone) + '</span>' +
             '<div class="toast-texto" style="flex: 1;">' +
             '  <div class="toast-titulo" style="font-weight: bold; color: #ffd93d; font-size: 14px;">Conquista Desbloqueada!</div>' +
             '  <div class="toast-nome" style="font-size: 16px; font-weight: 600;">' + conquista.nome + '</div>' +
@@ -540,7 +540,7 @@ var Interface = (function() {
         if (this.el.passivosHud && this.jogador.passivos) {
             var html = '';
             this.jogador.passivos.forEach(function(p) {
-                html += '<span class="passivo-icone" title="' + p.nome + ' (Nv.' + p.nivel + '/' + p.maxNivel + ')">' + p.icone + '</span>';
+                html += '<span class="passivo-icone" title="' + p.nome + ' (Nv.' + p.nivel + '/' + p.maxNivel + ')">' + ICO(p.icone) + '</span>';
             });
             this.el.passivosHud.innerHTML = html;
         }
@@ -554,6 +554,7 @@ var Interface = (function() {
         var btnLoja = document.getElementById('btn-loja');
         if (btnLoja) {
             btnLoja.addEventListener('click', function() {
+                self._lojaDePausa = false;
                 self.abrirLoja(save);
             });
         }
@@ -561,6 +562,7 @@ var Interface = (function() {
         var btnLojaPause = document.getElementById('btn-loja-pause');
         if (btnLojaPause) {
             btnLojaPause.addEventListener('click', function() {
+                self._lojaDePausa = true; // Voltar devolve ao menu de pausa em vez de largar a partida
                 self.abrirLoja(save);
             });
         }
@@ -568,6 +570,7 @@ var Interface = (function() {
         var btnLojaGameOver = document.getElementById('btn-loja-gameover');
         if (btnLojaGameOver) {
             btnLojaGameOver.addEventListener('click', function() {
+                self._lojaDePausa = false;
                 self.abrirLoja(save);
             });
         }
@@ -576,6 +579,7 @@ var Interface = (function() {
         var btnVoltarLoja = document.getElementById('btn-voltar-loja');
         if (btnVoltarLoja) {
             btnVoltarLoja.addEventListener('click', function() {
+                if (self._lojaDePausa) { self._lojaDePausa = false; self.setEstado('pausado'); return; }
                 self.callbacks.voltarMenu();
             });
         }
@@ -642,9 +646,9 @@ var Interface = (function() {
             var botoesHtml = '';
             if (!desbloqueado) {
                 if (podeComprar) {
-                    botoesHtml = '<button class="btn-comprar" data-id="' + heroi.id + '">Comprar por ' + heroi.custo + ' 💰</button>';
+                    botoesHtml = '<button class="btn-comprar" data-id="' + heroi.id + '">Comprar por ' + heroi.custo + ' ' + ICO('moeda') + '</button>';
                 } else {
-                    botoesHtml = '<span class="custo-indisponivel">' + heroi.custo + ' 💰</span>';
+                    botoesHtml = '<span class="custo-indisponivel">' + heroi.custo + ' ' + ICO('moeda') + '</span>';
                 }
             } else if (!selecionado) {
                 botoesHtml = '<button class="btn-selecionar" data-id="' + heroi.id + '">Selecionar</button>';
@@ -661,10 +665,10 @@ var Interface = (function() {
                 classeHtml +
                 '  <p class="heroi-desc">' + heroi.desc + '</p>' +
                 '  <div class="heroi-stats">' +
-                '    <span>❤️ ' + heroi.stats.vida + '</span>' +
-                '    <span>👟 ' + (heroi.stats.velocidade * 100).toFixed(0) + '%</span>' +
-                '    <span>⚔️ ' + (heroi.stats.dano * 100).toFixed(0) + '%</span>' +
-                '    <span>📐 ' + (heroi.stats.area * 100).toFixed(0) + '%</span>' +
+                '    <span>' + ICO('coracao') + ' ' + heroi.stats.vida + '</span>' +
+                '    <span>' + ICO('bota') + ' ' + (heroi.stats.velocidade * 100).toFixed(0) + '%</span>' +
+                '    <span>' + ICO('espada') + ' ' + (heroi.stats.dano * 100).toFixed(0) + '%</span>' +
+                '    <span>' + ICO('alvo') + ' ' + (heroi.stats.area * 100).toFixed(0) + '%</span>' +
                 '  </div>' +
                 '</div>' +
                 '<div class="heroi-acao">' + botoesHtml + '</div>';
@@ -771,9 +775,9 @@ var Interface = (function() {
             if (nivelAtual >= maxNivel) {
                 botoesHtml = '<span class="max-tag">MÁX</span>';
             } else if (podeComprar) {
-                botoesHtml = '<button class="btn-comprar" data-id="' + melhoria.id + '">Comprar por ' + custo + ' 💰</button>';
+                botoesHtml = '<button class="btn-comprar" data-id="' + melhoria.id + '">Comprar por ' + custo + ' ' + ICO('moeda') + '</button>';
             } else {
-                botoesHtml = '<span class="custo-indisponivel">Próx: ' + custo + ' 💰</span>';
+                botoesHtml = '<span class="custo-indisponivel">Próx: ' + custo + ' ' + ICO('moeda') + '</span>';
             }
 
             div.innerHTML =
@@ -977,7 +981,7 @@ var Interface = (function() {
             var div = document.createElement('div');
             div.className = 'item-conquista' + (desbloqueada ? ' desbloqueada' : '');
             div.innerHTML =
-                '<span class="conquista-icone">' + c.icone + '</span>' +
+                '<span class="conquista-icone">' + ICO(c.icone) + '</span>' +
                 '<div class="conquista-info">' +
                 '  <h3>' + c.nome + '</h3>' +
                 '  <p class="conquista-desc">' + c.desc + '</p>' +
@@ -1006,14 +1010,15 @@ var Interface = (function() {
 
         // Todas as 8 evoluções de união possíveis
         var todasUnioes = [
-            { id: 'laminaVazioUniao', nome: 'Lâmina do Vazio ∞', desc: 'Lâmina Arcana + Coração de Ferro', icone: '⚔️', arma: 'Lâmina Arcana', passivo: 'Coração de Ferro' },
-            { id: 'supernovaUniao', nome: 'Supernova ∞', desc: 'Orbe de Fogo + Lente de Cristal', icone: '☀️', arma: 'Orbe de Fogo', passivo: 'Lente de Cristal' },
-            { id: 'tempestadeUniao', nome: 'Tempestade ∞', desc: 'Raio Congelante + Tomo Antigo', icone: '⚡', arma: 'Raio Congelante', passivo: 'Tomo Antigo' },
-            { id: 'apocalipseVerdeUniao', nome: 'Apocalipse Verde ∞', desc: 'Nuvem Venenosa + Amuleto Vital', icone: '☠️', arma: 'Nuvem Venenosa', passivo: 'Amuleto Vital' },
-            { id: 'ascensaoUniao', nome: 'Ascensão ∞', desc: 'Luz Sagrada + Trevo Dourado', icone: '🕊️', arma: 'Luz Sagrada', passivo: 'Trevo Dourado' },
-            { id: 'abismoUniao', nome: 'Abismo ∞', desc: 'Lâminas Sombrias + Ímã de Alma', icone: '🕳️', arma: 'Lâminas Sombrias', passivo: 'Ímã de Alma' },
-            { id: 'cataclismoUniao', nome: 'Cataclismo ∞', desc: 'Martelo de Trovão + Anel de Poder', icone: '🌋', arma: 'Martelo de Trovão', passivo: 'Anel de Poder' },
-            { id: 'tornadoUniao', nome: 'Tornado ∞', desc: 'Cortes de Vento + Botas Leves', icone: '🌪️', arma: 'Cortes de Vento', passivo: 'Botas Leves' }
+            { id: 'corteUniao', nome: 'Ceifa Carmesim', desc: 'Corte Largo + Coração de Ferro', icone: 'espada', arma: 'Corte Largo', passivo: 'Coração de Ferro' },
+            { id: 'laminaVazioUniao', nome: 'Lâmina do Vazio ∞', desc: 'Lâmina Arcana + Coração de Ferro', icone: 'espada', arma: 'Lâmina Arcana', passivo: 'Coração de Ferro' },
+            { id: 'supernovaUniao', nome: 'Supernova ∞', desc: 'Orbe de Fogo + Lente de Cristal', icone: 'estrela', arma: 'Orbe de Fogo', passivo: 'Lente de Cristal' },
+            { id: 'tempestadeUniao', nome: 'Tempestade ∞', desc: 'Raio Congelante + Tomo Antigo', icone: 'raio', arma: 'Raio Congelante', passivo: 'Tomo Antigo' },
+            { id: 'apocalipseVerdeUniao', nome: 'Apocalipse Verde ∞', desc: 'Nuvem Venenosa + Amuleto Vital', icone: 'caveira', arma: 'Nuvem Venenosa', passivo: 'Amuleto Vital' },
+            { id: 'ascensaoUniao', nome: 'Ascensão ∞', desc: 'Luz Sagrada + Trevo Dourado', icone: 'trevo', arma: 'Luz Sagrada', passivo: 'Trevo Dourado' },
+            { id: 'abismoUniao', nome: 'Abismo ∞', desc: 'Lâminas Sombrias + Ímã de Alma', icone: 'caveira', arma: 'Lâminas Sombrias', passivo: 'Ímã de Alma' },
+            { id: 'cataclismoUniao', nome: 'Cataclismo ∞', desc: 'Martelo de Trovão + Anel de Poder', icone: 'alvo', arma: 'Martelo de Trovão', passivo: 'Anel de Poder' },
+            { id: 'tornadoUniao', nome: 'Tornado ∞', desc: 'Cortes de Vento + Botas Leves', icone: 'bota', arma: 'Cortes de Vento', passivo: 'Botas Leves' }
         ];
 
         var self = this;
@@ -1031,7 +1036,7 @@ var Interface = (function() {
             var classes = 'item-colecao' + (desbloqueada ? ' desbloqueada' : '') + (ehNova ? ' nova' : '');
             div.className = classes;
             div.innerHTML =
-                '<span class="colecao-icone">' + u.icone + '</span>' +
+                '<span class="colecao-icone">' + ICO(u.icone) + '</span>' +
                 '<div class="colecao-info">' +
                 '  <h3>' + u.nome + '</h3>' +
                 '  <p class="colecao-desc">' + u.desc + '</p>' +
