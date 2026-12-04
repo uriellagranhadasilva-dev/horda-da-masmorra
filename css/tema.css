@@ -285,3 +285,5 @@ body.jogando #btn-zoom-menos { top: 228px; }
 #apoio-campo { width: 100%; margin-top: 8px; box-sizing: border-box; font-size: 11px; padding: 4px; background: #0e0817; color: #f5e6c8; border: 2px solid #c8963e; }
 .popup-msg { min-height: 18px; color: #9be3a4; }
 #menu-config #btn-instalar-app, #menu-config #btn-apoiar-jogo { width: 100%; margin-bottom: 8px; }
+/* Ícones de pixel inline (ICO() em icones.js) */
+.pxi { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em; background: center / contain no-repeat; image-rendering: pixelated; }
