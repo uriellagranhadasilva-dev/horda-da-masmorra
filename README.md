@@ -8,7 +8,7 @@ Um jogo de ação *survivors-like* em pixel art, feito em JavaScript puro. Roda 
 
 [![Jogar agora](https://img.shields.io/badge/%E2%96%B6%20JOGAR%20AGORA-horda--da--masmorra.pages.dev-2f6b3a?style=for-the-badge)](https://horda-da-masmorra.pages.dev)
 
-![Licença MIT](https://img.shields.io/badge/c%C3%B3digo-MIT-c8963e)
+![Direitos reservados](https://img.shields.io/badge/c%C3%B3digo-todos%20os%20direitos%20reservados-c8963e)
 ![Arte CC0](https://img.shields.io/badge/arte-CC0-7fd4ff)
 ![JavaScript](https://img.shields.io/badge/JavaScript-puro-ffd93d)
 ![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel-6bcb77)
@@ -111,4 +111,4 @@ Achou um bug ou tem uma ideia? Abra uma [issue](../../issues). Pull requests peq
 
 ## 📄 Licença
 
-O código está sob a licença [MIT](LICENSE). A arte e a fonte seguem as licenças de cada autor, descritas em [CREDITS.md](CREDITS.md).
+O código é de Henrique Uriel, com todos os direitos reservados ([LICENSE](LICENSE)): este repositório está público só para visualização, sem permissão para copiar, modificar ou redistribuir. A arte e a fonte seguem as licenças de cada autor, descritas em [CREDITS.md](CREDITS.md).
