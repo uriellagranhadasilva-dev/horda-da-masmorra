@@ -341,7 +341,77 @@ body.jogando #btn-zoom-menos { top: 228px; }
 .bau-ico { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .bau-nome { font-size: 15px; font-weight: bold; overflow-wrap: anywhere; }
 #btn-bau-pegar { margin-top: 12px; min-width: 180px; background: #2f6b3a !important; box-shadow: inset 0 -4px 0 #1d4425, inset 0 3px 0 #4a9a58 !important; font-size: 18px !important; animation: bauPop 0.35s ease-out; }
+/* v42: baú em duas peças com tampa que abre */
+.bau-palco .bau-img { display: none; }
+.bau-cx { position: relative; width: 120px; height: 120px; image-rendering: pixelated; }
+.bau-cx img { position: absolute; left: 0; width: 120px; image-rendering: pixelated; }
+.bau-cx .bau-tampa { top: 20px; height: 45px; transform-origin: 50% 100%; transition: transform 0.4s cubic-bezier(.2,1.4,.4,1); filter: drop-shadow(0 0 6px rgba(255, 217, 61, 0.35)); }
+.bau-cx .bau-corpo { top: 65px; height: 50px; filter: drop-shadow(0 0 6px rgba(255, 217, 61, 0.35)); }
+.bau-cx .bau-luz { position: absolute; left: 14px; right: 14px; top: 56px; height: 14px; background: #fff3a8; border-radius: 50%; opacity: 0; box-shadow: 0 0 18px 8px #ffd93d; }
+.bau-palco.tremendo .bau-cx { animation: bauTremer 0.09s linear infinite; }
+.bau-palco.tremendo .bau-cx .bau-luz { opacity: 0.5; animation: bauFrestas 0.3s ease-in-out infinite alternate; }
+.bau-palco.aberto .bau-cx { animation: bauPulo 0.45s ease-out; }
+.bau-palco.aberto .bau-cx .bau-tampa { transform: perspective(240px) rotateX(-115deg); }
+.bau-palco.aberto .bau-cx .bau-luz { opacity: 1; animation: bauFeixe 0.6s ease-out forwards; }
+.bau-fagulhas { position: absolute; left: 50%; top: 60px; width: 0; height: 0; pointer-events: none; }
+.bau-fagulhas i { position: absolute; width: 6px; height: 6px; margin: -3px; background: #ffd93d; box-shadow: 0 0 6px #fff3a8; opacity: 0; }
+.bau-palco.aberto .bau-fagulhas i { animation: bauFagulha 1s ease-out forwards; }
+@keyframes bauFrestas { from { opacity: 0.25; } to { opacity: 0.7; } }
+@keyframes bauPulo { 0% { transform: translateY(0) scale(1, 1); } 30% { transform: translateY(-14px) scale(0.94, 1.08); } 60% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: translateY(0) scale(1, 1); } }
+@keyframes bauFeixe { 0% { transform: scale(0.4, 0.4); } 40% { transform: scale(1.1, 2.2); } 100% { transform: scale(1, 1); } }
+@keyframes bauFagulha { 0% { opacity: 1; transform: translate(0, 0) scale(1.2); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(180deg); } }
 @keyframes bauTremer { 0% { transform: translate(-3px, 1px) rotate(-2deg); } 50% { transform: translate(3px, -1px) rotate(2deg); } 100% { transform: translate(-3px, 1px) rotate(-2deg); } }
 @keyframes bauGirar { to { transform: rotate(360deg); } }
 @keyframes bauClarao { 0% { opacity: 0.95; } 100% { opacity: 0; } }
 @keyframes bauPop { 0% { transform: scale(0.85); } 60% { transform: scale(1.06); } 100% { transform: scale(1); } }
+/* v41: botões de esquiva e habilidade (só durante a partida) */
+.btn-hab {
+    position: fixed; display: none; align-items: center; justify-content: center;
+    border-radius: 50%; padding: 0; z-index: 30; pointer-events: auto; cursor: pointer;
+    background: #2a1d3d; border: 3px solid #c8963e; color: #ffd93d;
+    box-shadow: 0 0 0 2px #1a1030, 0 3px 0 #0d0818; overflow: hidden;
+    --cd: 0deg; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none;
+}
+body.jogando .btn-hab { display: flex; }
+#btn-skill { right: 16px; bottom: 22px; width: 76px; height: 76px; font-size: 34px; }
+#btn-dash { right: 104px; bottom: 22px; width: 58px; height: 58px; font-size: 26px; }
+.btn-hab .ico-hab { line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
+.btn-hab::after { /* sombra que gira enquanto esperando */
+    content: ''; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(rgba(10,6,20,.78) var(--cd), transparent 0);
+    pointer-events: none;
+}
+.btn-hab .cd-txt { position: absolute; z-index: 2; font: bold 20px "Courier New", monospace; color: #fff; text-shadow: 0 2px 0 #000, 0 0 4px #000; }
+.btn-hab.pronto { border-color: #ffd93d; animation: habPronto 1.6s ease-in-out infinite; }
+.btn-hab:active { transform: scale(.93); }
+@keyframes habPronto { 0%,100% { box-shadow: 0 0 0 2px #1a1030, 0 3px 0 #0d0818, 0 0 0 rgba(255,217,61,0); } 50% { box-shadow: 0 0 0 2px #1a1030, 0 3px 0 #0d0818, 0 0 14px rgba(255,217,61,.75); } }
+/* v41: tela de pacto (maldição opcional) */
+#menu-maldicao h2 { color: #ffd93d; text-shadow: 3px 3px 0 var(--pixel-escuro); margin-bottom: 4px; }
+#menu-maldicao .pacto-sub { margin: 0 0 12px; font-size: 14px; opacity: .85; text-align: center; }
+.pacto-lista { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 420px; margin: 0 auto; }
+#menus .menu .pacto-op { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px 14px; width: 100%; min-height: 64px; }
+#menus .menu .pacto-op .pacto-nome { font-size: 17px; color: #ffd93d; font-weight: bold; }
+#menus .menu .pacto-op .pacto-desc { font-size: 13px; line-height: 1.3; color: #f5e6c8; opacity: .92; }
+#menus .menu .pacto-op.pacto-zero { background: #2f6b3a; box-shadow: inset 0 -4px 0 #1d4425, inset 0 3px 0 #4a9a58; }
+#menus .menu .pacto-op:nth-child(3) { background: #6a3566; }
+#menus .menu .pacto-op:nth-child(4) { background: #7a2a2a; }
+/* v41: desafios, estatísticas, herói secreto, tutorial */
+#menus #menu-inicial .btn-tile.btn-tile-larga { grid-column: 1 / -1; flex-direction: row; gap: 8px; min-height: 44px; font-size: 13px; }
+#menu-desafios h2 { color: #ffd93d; text-shadow: 3px 3px 0 var(--pixel-escuro); }
+#menu-desafios .stats-titulo { color: #ffd93d; font-size: 15px; margin: 12px 0 6px; text-align: center; }
+.desafio-card { background: #2a1d3d; border: 3px solid #c8963e; padding: 10px 14px; text-align: left; width: 100%; max-width: 440px; margin: 0 auto; }
+.desafio-card.feito { border-color: #4a9a58; background: #1f3a2a; }
+.desafio-topo { font-size: 12px; opacity: .8; }
+.desafio-nome { font-size: 19px; color: #ffd93d; font-weight: bold; margin: 2px 0; }
+.desafio-desc { font-size: 14px; }
+.desafio-rec { font-size: 14px; color: #ffe680; margin-top: 6px; }
+.desafio-total { font-size: 11px; opacity: .7; margin-top: 4px; }
+#stats-herois { width: 100%; max-width: 440px; margin: 0 auto 10px; overflow-x: auto; }
+.tab-stats { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tab-stats th { color: #ffd93d; font-weight: bold; padding: 4px 3px; border-bottom: 2px solid #c8963e; }
+.tab-stats td { padding: 4px 3px; text-align: center; border-bottom: 1px solid rgba(200,150,62,.25); }
+.tab-stats td:first-child, .tab-stats th:first-child { text-align: left; font-weight: bold; }
+.tab-stats tr.bloq td { opacity: .5; }
+.item-loja.heroi.secreto { opacity: .85; }
+.secreto-int { font-size: 54px; color: #9a8aa8; line-height: 96px; display: block; text-align: center; }
+#dica-inicial .tut-passo { font-size: 11px; opacity: .6; margin-top: 3px; }

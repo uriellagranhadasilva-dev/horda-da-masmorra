@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo funcionar sem internet depois da primeira visita.
 // Para publicar uma versão nova, troque o número em VERSAO (isso limpa o cache antigo).
-var VERSAO = 'horda-v40';
+var VERSAO = 'horda-v41';
 
 var ARQUIVOS = [
     './',
@@ -26,6 +26,11 @@ var ARQUIVOS = [
     './js/salvamento.js',
     './js/loja.js',
     './js/conquistas.js',
+    './js/habilidades.js',
+    './js/armas-novas.js',
+    './js/passivos-novos.js',
+    './js/extras.js',
+    './js/meta.js',
     './js/interface.js',
     './js/main.js',
     './icones/icone-192.png',

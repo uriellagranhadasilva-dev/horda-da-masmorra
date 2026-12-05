@@ -22,6 +22,8 @@
         <button id="btn-pausa" title="Pausar (P ou Espaço)" aria-label="Pausar"></button>
         <button id="btn-zoom-mais" title="Aproximar (+ ou roda do mouse)" aria-label="Aproximar"></button>
         <button id="btn-zoom-menos" title="Afastar (- ou roda do mouse)" aria-label="Afastar"></button>
+        <button id="btn-dash" class="btn-hab" title="Esquiva (Shift)" aria-label="Esquiva"><span class="ico-hab">💨</span><span class="cd-txt"></span></button>
+        <button id="btn-skill" class="btn-hab" title="Habilidade (E)" aria-label="Habilidade"><span class="ico-hab">✨</span><span class="cd-txt"></span></button>
         <div id="dica-inicial" class="hidden"></div>
         <div id="boss-health-bar" class="hidden">
             <div id="boss-health-name"></div>
@@ -110,6 +112,8 @@
             <h2>Controles</h2>
             <p><strong>PC:</strong> WASD ou Setas para mover</p>
             <p><strong>Celular:</strong> toque e arraste em qualquer lugar da tela</p>
+            <p><strong>Esquiva:</strong> Shift ou botão 💨 (espera 6 s, protege por um instante)</p>
+            <p><strong>Habilidade do herói:</strong> tecla E (ou Q) ou o botão redondo grande</p>
             <p><strong>Pausar:</strong> botão ⏸ no canto, P ou Espaço</p>
             <p><strong>Zoom:</strong> botões 🔍, roda do mouse ou teclas + e −</p>
             <p>Sua partida fica guardada: se fechar o jogo, é só voltar e tocar em "Continuar partida".</p>
@@ -199,16 +203,21 @@
     <script src="js/espacial.js"></script>
     <script src="js/inimigos.js"></script>
     <script src="js/armas.js"></script>
+    <script src="js/armas-novas.js"></script>
+    <script src="js/passivos-novos.js"></script>
     <script src="js/projeteis.js"></script>
     <script src="js/mundo.js"></script>
     <script src="js/cenario.js"></script>
     <script src="js/salvamento.js"></script>
     <script src="js/loja.js"></script>
     <script src="js/conquistas.js"></script>
+    <script src="js/habilidades.js"></script>
     <script src="js/interface.js"></script>
     <script src="js/menu-cena.js"></script>
     <script src="js/apoio.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/extras.js"></script>
+    <script src="js/meta.js"></script>
     <script>
         // Botão de tela cheia (só aparece onde o navegador permite; iPhone não permite)
         (function() {
