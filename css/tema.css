@@ -21,8 +21,16 @@
     --pixel-escuro: #1a0f2a;
 }
 
+/* v42: o 5 da fonte pixel parecia S; so os algarismos usam uma fonte do sistema, bem legivel */
+@font-face {
+    font-family: 'Digitos';
+    src: local('Segoe UI'), local('Roboto'), local('Arial'), local('Helvetica');
+    font-weight: 400 700;
+    unicode-range: U+0030-0039;
+}
+
 body, button, input, select, textarea, label {
-    font-family: 'PixelifySans', 'Segoe UI', system-ui, sans-serif;
+    font-family: 'Digitos', 'PixelifySans', 'Segoe UI', system-ui, sans-serif;
     -webkit-font-smoothing: none;
 }
 
@@ -373,8 +381,8 @@ body.jogando #btn-zoom-menos { top: 228px; }
     --cd: 0deg; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none;
 }
 body.jogando .btn-hab { display: flex; }
-#btn-skill { right: 16px; bottom: 22px; width: 76px; height: 76px; font-size: 34px; }
-#btn-dash { right: 104px; bottom: 22px; width: 58px; height: 58px; font-size: 26px; }
+#btn-skill { left: 16px; bottom: 22px; width: 76px; height: 76px; font-size: 34px; }
+#btn-dash { left: 104px; bottom: 22px; width: 58px; height: 58px; font-size: 26px; }
 .btn-hab .ico-hab { line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
 .btn-hab::after { /* sombra que gira enquanto esperando */
     content: ''; position: absolute; inset: 0; border-radius: 50%;
