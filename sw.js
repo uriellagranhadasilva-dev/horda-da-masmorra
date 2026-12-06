@@ -1,6 +1,6 @@
 // Service worker: deixa o jogo funcionar sem internet depois da primeira visita.
-// Para publicar uma versão nova, troque o número em VERSAO (isso limpa o cache antigo).
-var VERSAO = 'horda-v42';
+// Para publicar uma versÃ£o nova, troque o nÃºmero em VERSAO (isso limpa o cache antigo).
+var VERSAO = 'horda-v48';
 
 var ARQUIVOS = [
     './',
@@ -21,6 +21,8 @@ var ARQUIVOS = [
     './js/projeteis.js',
     './js/mundo.js',
     './js/cenario.js',
+    './js/castelo-arte.js',
+    './js/castelo.js',
     './js/menu-cena.js',
     './js/apoio.js',
     './js/salvamento.js',
@@ -38,8 +40,8 @@ var ARQUIVOS = [
     './icones/icone-512-maskable.png'
 ];
 
-// Respostas que vieram de um redirecionamento (ex.: /index.html -> / no Cloudflare) não podem ser usadas em
-// navegação a partir do cache: o Chrome mostra "não é possível acessar esse site". Aqui a resposta é recriada limpa.
+// Respostas que vieram de um redirecionamento (ex.: /index.html -> / no Cloudflare) nÃ£o podem ser usadas em
+// navegaÃ§Ã£o a partir do cache: o Chrome mostra "nÃ£o Ã© possÃ­vel acessar esse site". Aqui a resposta Ã© recriada limpa.
 function limpar(resp) {
     if (!resp || !resp.redirected) return Promise.resolve(resp);
     return resp.blob().then(function(corpo) {
@@ -68,7 +70,7 @@ self.addEventListener('activate', function(e) {
     );
 });
 
-// Responde do cache na hora e atualiza em segundo plano (na próxima abertura já vem a versão nova)
+// Responde do cache na hora e atualiza em segundo plano (na prÃ³xima abertura jÃ¡ vem a versÃ£o nova)
 self.addEventListener('fetch', function(e) {
     var req = e.request;
     if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
