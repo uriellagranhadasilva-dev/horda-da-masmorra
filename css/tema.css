@@ -381,8 +381,6 @@ body.jogando #btn-zoom-menos { top: 228px; }
     --cd: 0deg; -webkit-tap-highlight-color: transparent; touch-action: none; user-select: none;
 }
 body.jogando .btn-hab { display: flex; }
-#btn-skill { left: 16px; bottom: 22px; width: 76px; height: 76px; font-size: 34px; }
-#btn-dash { left: 104px; bottom: 22px; width: 58px; height: 58px; font-size: 26px; }
 .btn-hab .ico-hab { line-height: 1; filter: drop-shadow(0 2px 0 rgba(0,0,0,.6)); }
 .btn-hab::after { /* sombra que gira enquanto esperando */
     content: ''; position: absolute; inset: 0; border-radius: 50%;
@@ -423,3 +421,27 @@ body.jogando .btn-hab { display: flex; }
 .item-loja.heroi.secreto { opacity: .85; }
 .secreto-int { font-size: 54px; color: #9a8aa8; line-height: 96px; display: block; text-align: center; }
 #dica-inicial .tut-passo { font-size: 11px; opacity: .6; margin-top: 3px; }
+/* ===== v51: menu inicial mais limpo ===== */
+#menu-inicial .linha-modo { display: flex; gap: 8px; }
+#menus #menu-inicial .linha-modo button { flex: 1 1 0; min-width: 0; width: auto; font-size: 12px; line-height: 1.15; padding: 4px 6px; white-space: normal; }
+#menus #menu-inicial .btn-desafio-mini { position: absolute; top: 6px; left: 6px; z-index: 5; width: 32px; min-width: 0; height: 32px; min-height: 0; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 900; line-height: 1; color: #ffd93d; text-shadow: 2px 2px 0 #1a0f2a; background: #4a3566; border: 3px solid var(--pixel-escuro); border-radius: 0; box-shadow: inset 0 -3px 0 #2f2145, inset 0 2px 0 #6b4f8f, 0 0 0 2px #c8963e; cursor: pointer; }
+#menu-inicial .faixa-aviso { padding: 3px 6px; gap: 6px; font-size: 11px; line-height: 1.2; }
+#menu-inicial .faixa-aviso span { min-width: 0; }
+#menu-inicial .faixa-bts { flex-direction: row; gap: 4px; flex: none; }
+#menus #menu-inicial .faixa-bts button { min-height: 26px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+
+/* v53: botões mais separados (menu inicial e castelo) */
+.menu-botoes { gap: 14px; }
+.menu-grade { gap: 12px; }
+#menu-inicial .linha-modo { display: flex; gap: 12px; }
+#menus #menu-inicial .menu-botoes button { margin: 0; }
+@media (max-height: 700px) { .menu-botoes { gap: 10px; } .menu-grade { gap: 8px; } }
+body.jogando #btn-pausa { top: 10px; }
+body.jogando #btn-mudo { top: 70px; }
+body.jogando #btn-tela-cheia { top: 130px; }
+body.jogando #btn-zoom-mais { top: 204px; }
+body.jogando #btn-zoom-menos { top: 264px; }
+body:not(.jogando) #castelo-radial { display: none !important; } /* v53: não aparece por baixo da pausa */
+#menus #menu-pausa button { margin: 8px 10px; }
+.marca-dagua { margin: 6px 0 0; font-size: 10px; color: #7d6d96; text-align: center; letter-spacing: 1px; pointer-events: none; }
+#menus .marca-dagua { position: absolute; left: 0; right: 0; bottom: 2px; margin: 0; z-index: 0; opacity: .75; }
